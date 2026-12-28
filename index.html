@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hxoctkl web — HyperX Alloy Origins Core RGB</title>
+  <meta name="description" content="Configure the HyperX Alloy Origins Core (tenkeyless) from Chrome using WebHID.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23ff4655'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle'%3E%E2%8C%A8%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">⌨</div>
+      <div>
+        <h1>hxoctkl <span>web</span></h1>
+        <p>HyperX Alloy Origins Core (tenkeyless) · on-board RGB profiles in Chrome</p>
+      </div>
+    </div>
+    <div class="connection">
+      <span class="conn-status"><span id="connDot" class="dot"></span><span id="connText">Not connected</span></span>
+      <button id="connectBtn" class="btn btn-primary" type="button">Connect keyboard</button>
+    </div>
+  </header>
+
+  <div id="browserWarning" class="banner hidden" role="alert"></div>
+
+  <main class="layout">
+    <section class="column" aria-label="Controls">
+      <article class="card" id="deviceCard">
+        <div class="card-head">
+          <div>
+            <h2>Device</h2>
+            <p class="hint">USB vendor control interface · usage page <code>0xFF13</code></p>
+          </div>
+          <button id="refreshInfoBtn" class="btn btn-small" type="button" data-action data-needs-device>Refresh</button>
+        </div>
+        <dl class="info-grid">
+          <div><dt>Name</dt><dd id="infoName">—</dd></div>
+          <div><dt>Firmware</dt><dd id="infoFirmware">—</dd></div>
+          <div><dt>Layout</dt><dd id="infoVariant">—</dd></div>
+          <div><dt>Active profile</dt><dd id="infoProfile">—</dd></div>
+          <div><dt>Brightness</dt><dd id="infoBrightness">—</dd></div>
+        </dl>
+        <div class="form-row">
+          <div class="field">
+            <label for="activeProfileSelect">Active profile</label>
+            <div class="inline">
+              <select id="activeProfileSelect">
+                <option value="1">Profile 1</option>
+                <option value="2">Profile 2</option>
+                <option value="3">Profile 3</option>
+              </select>
+              <button id="setProfileBtn" class="btn" type="button" data-action data-needs-device>Select</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="brightnessRange">Brightness <span id="brightnessValue" class="value-badge">— / 255</span></label>
+            <div class="inline">
+              <input id="brightnessRange" type="range" min="0" max="255" step="1" value="255">
+              <input id="brightnessNumber" class="num" type="number" min="0" max="255" step="1" value="255" aria-label="Brightness value">
+              <button id="setBrightnessBtn" class="btn" type="button" data-action data-needs-device>Set</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" id="liveCard">
+        <div class="card-head">
+          <div>
+            <h2>Live colour</h2>
+            <p class="hint">Direct mode. Streams for the chosen seconds and is not saved to flash.</p>
+          </div>
+          <span class="tag">not saved</span>
+        </div>
+        <div class="form-row live-row">
+          <div class="field">
+            <label for="liveColor">Colour</label>
+            <div class="inline">
+              <input id="liveColor" type="color" value="#ff3344">
+              <input id="liveColorHex" class="hex-input" type="text" value="#ff3344" maxlength="7" spellcheck="false" aria-label="Live colour hex">
+            </div>
+          </div>
+          <div class="field">
+            <label for="liveSeconds">Duration (seconds)</label>
+            <div class="inline">
+              <input id="liveSeconds" class="num" type="number" min="0.1" max="600" step="0.1" value="8">
+              <button id="startLiveBtn" class="btn btn-primary" type="button" data-action data-needs-device>Start live</button>
+              <button id="stopLiveBtn" class="btn btn-danger" type="button" disabled>Stop</button>
+            </div>
+          </div>
+        </div>
+        <p id="liveStatus" class="status" aria-live="polite">Idle</p>
+      </article>
+
+      <article class="card" id="uploadCard">
+        <div class="card-head">
+          <div>
+            <h2>Onboard profile</h2>
+            <p class="hint">Uploads the base keyframe animation, then sets the key-press layer.</p>
+          </div>
+          <div class="target-picker">
+            <label for="targetProfile">Target</label>
+            <select id="targetProfile">
+              <option value="1">Profile 1</option>
+              <option value="2">Profile 2</option>
+              <option value="3" selected>Profile 3</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="sourceKind">Source</label>
+          <select id="sourceKind">
+            <option value="preset">Shipped preset</option>
+            <option value="pattern">Generated pattern</option>
+            <option value="file">Custom JSON file</option>
+          </select>
+        </div>
+
+        <div id="presetGroup" class="source-group">
+          <div class="field">
+            <label for="presetSelect">Preset</label>
+            <select id="presetSelect">
+              <option value="gaming">gaming — WASD + arrows on a dim floor</option>
+              <option value="vim">vim — coloured by vim motion</option>
+              <option value="typing">typing — hue per finger column</option>
+              <option value="wave">wave — 36-frame hue sweep</option>
+              <option value="regions">regions — map of index to key</option>
+              <option value="dracula">dracula</option>
+              <option value="gruvbox">gruvbox</option>
+              <option value="rosepine">rose-pine</option>
+              <option value="tokyonight">tokyo-night</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="patternGroup" class="source-group hidden">
+          <div class="form-row three">
+            <div class="field">
+              <label for="patternName">Pattern</label>
+              <select id="patternName">
+                <option value="solid">solid</option>
+                <option value="breathe">breathe</option>
+                <option value="gradient">gradient</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="patternColor">Colour</label>
+              <input id="patternColor" type="color" value="#ff3344">
+            </div>
+            <div class="field">
+              <label for="patternFrames">Frames</label>
+              <input id="patternFrames" class="num" type="number" min="1" max="255" step="1" value="1">
+            </div>
+          </div>
+        </div>
+
+        <div id="fileGroup" class="source-group hidden">
+          <div class="field">
+            <label for="sourceFile">Preset or frame JSON</label>
+            <input id="sourceFile" type="file" accept=".json,application/json">
+          </div>
+        </div>
+
+        <div class="form-row three">
+          <div class="field">
+            <label for="keypressMode">Key-press layer</label>
+            <select id="keypressMode">
+              <option value="match">match base / preset</option>
+              <option value="black">black</option>
+              <option value="keep">keep unchanged</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="uploadDelay">Report delay (ms)</label>
+            <input id="uploadDelay" class="num" type="number" min="0" max="1000" step="1" value="0">
+          </div>
+          <div class="field checkbox-field">
+            <label class="check">
+              <input id="reactiveCheck" type="checkbox" checked>
+              <span>Reactive fade on key press</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="uploadBtn" class="btn btn-primary btn-wide" type="button" data-action data-needs-device>Upload animation to profile</button>
+        </div>
+        <progress id="uploadProgress" max="1" value="0" hidden></progress>
+        <p id="uploadStatus" class="status" aria-live="polite">Ready</p>
+      </article>
+
+      <article class="card" id="keypressCard">
+        <div class="card-head">
+          <div>
+            <h2>Key-press layer &amp; reactive</h2>
+            <p class="hint">Writes only the per-key bank stored for profile <span id="targetLabel" class="inline-badge">3</span>.</p>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="keypressColor">Flat key-press colour</label>
+            <div class="inline">
+              <input id="keypressColor" type="color" value="#ff3344">
+              <button id="setKeypressColorBtn" class="btn" type="button" data-action data-needs-device>Set flat layer</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="keypressFile">Per-key JSON</label>
+            <div class="inline">
+              <input id="keypressFile" type="file" accept=".json,application/json">
+              <button id="applyKeypressFileBtn" class="btn" type="button" data-action data-needs-device>Apply file</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row reactive-row">
+          <div class="field">
+            <label for="reactiveSelect">Reactive fade behaviour</label>
+            <div class="inline">
+              <select id="reactiveSelect">
+                <option value="on">on — key dims to black on press</option>
+                <option value="off">off — key is unchanged on press</option>
+              </select>
+              <button id="applyReactiveBtn" class="btn" type="button" data-action data-needs-device>Apply reactive</button>
+            </div>
+          </div>
+        </div>
+        <p id="keypressStatus" class="status" aria-live="polite">Ready</p>
+      </article>
+    </section>
+
+    <aside class="column right" aria-label="Preview and activity">
+      <article class="card preview-card">
+        <div class="card-head">
+          <div>
+            <h2>Keyboard preview</h2>
+            <p class="hint">87 physical keys from <code>layout.json</code>; 7 dead LED indices are hidden.</p>
+          </div>
+          <div id="previewTabs" class="segmented" role="tablist" aria-label="Preview source">
+            <button type="button" data-preview="1" role="tab">1</button>
+            <button type="button" data-preview="2" role="tab">2</button>
+            <button type="button" data-preview="3" role="tab">3</button>
+            <button type="button" data-preview="source" role="tab" class="active">Source</button>
+          </div>
+        </div>
+
+        <div class="keyboard-shell">
+          <div id="keyboard" class="keyboard" aria-label="Keyboard colour preview"></div>
+        </div>
+        <p id="previewLabel" class="preview-label">Loading layout…</p>
+
+        <div class="actions wrap">
+          <button id="readAllBtn" class="btn" type="button" data-action data-needs-device>Read all profiles</button>
+          <button id="readProfileBtn" class="btn" type="button" data-action data-needs-device>Read profile</button>
+          <button id="downloadProfileBtn" class="btn" type="button" disabled>Download JSON</button>
+        </div>
+        <p id="profileSummary" class="status" aria-live="polite">No stored profiles read yet.</p>
+      </article>
+
+      <article class="card log-card">
+        <div class="card-head">
+          <h2>Activity</h2>
+          <button id="clearLogBtn" class="btn btn-small btn-ghost" type="button">Clear</button>
+        </div>
+        <pre id="log" class="log" aria-live="polite"></pre>
+      </article>
+
+      <p class="disclaimer">
+        Writes to your keyboard's onboard flash. Supported hardware only:
+        <code>0951:16e6</code> and <code>03f0:098f</code>. Provided without warranty — see the repository
+        <code>README.md</code> and <code>LICENSE</code>.
+      </p>
+    </aside>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

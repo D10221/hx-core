@@ -1,0 +1,10 @@
+{
+  "name": "hyperx-alloy-origins-core-control",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "WebHID browser port of hxoctkl for the HyperX Alloy Origins Core",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}
