@@ -43,15 +43,12 @@
     <!-- Band 2: Fixed Stage Header Strip -->
     <div class="band-stage-bar">
       <div class="stage-left">
-        <span class="micro-label">MODE</span>
-        <fieldset class="segmented" aria-label="Preview mode">
-          <button id="modeKeyboardBtn" type="button" data-preview-mode="keyboard" aria-pressed="true">KEYBOARD</button>
-          <button id="modeSourceBtn" type="button" data-preview-mode="source" aria-pressed="false">SOURCE</button>
-        </fieldset>
+        <span class="micro-label">PREVIEW</span>
+        <span id="stageSourceLabel" class="quiet-note mono">SOLID #000000</span>
       </div>
 
       <div class="stage-right">
-        <button id="readBtn" class="btn" type="button" disabled>READ</button>
+        <button id="activateProfileBtn" class="btn" type="button" disabled>ACTIVATE P03</button>
         <button id="filesBtn" class="btn" type="button" aria-expanded="false" aria-controls="filesDrawer">FILES
           ▸</button>
         <button id="optionsBtn" class="btn" type="button" aria-expanded="false" aria-controls="optionsPopover">OPTIONS
@@ -68,7 +65,7 @@
 
     <!-- Band 4: Single-line LCD Readout Bar -->
     <div id="lcdBar" class="band-lcd" data-tone="normal" role="status" aria-live="polite">
-      <span id="lcdMessage" class="lcd-message">OFFLINE · CONNECT TO READ PROFILES</span>
+      <span id="lcdMessage" class="lcd-message">OFFLINE · PREVIEW ONLY</span>
       <span id="lcdCounter" class="lcd-counter">87 KEYS</span>
       <div id="lcdProgress" class="lcd-progress" aria-hidden="true"></div>
     </div>
@@ -81,8 +78,6 @@
             aria-controls="panel-upload" aria-selected="true">UPLOAD</button>
           <button type="button" class="deck-tab" role="tab" id="tab-keypress" data-deck-tab="keypress"
             aria-controls="panel-keypress" aria-selected="false">KEY-PRESS</button>
-          <button type="button" class="deck-tab" role="tab" id="tab-live" data-deck-tab="live"
-            aria-controls="panel-live" aria-selected="false">LIVE</button>
         </div>
 
         <div class="deck-body">
@@ -99,8 +94,8 @@
                 <option value="breathe">BREATHE</option>
                 <option value="gradient">GRADIENT</option>
               </select>
-              <input id="patternColor" class="color-box" type="color" value="#a3f02e" aria-label="Pattern colour">
-              <input id="patternColorHex" class="hex-box" type="text" value="#A3F02E" maxlength="7" spellcheck="false"
+              <input id="patternColor" class="color-box" type="color" value="#000000" aria-label="Pattern colour">
+              <input id="patternColorHex" class="hex-box" type="text" value="#000000" maxlength="7" spellcheck="false"
                 aria-label="Pattern hex colour">
               <label for="patternFrames">FRAMES</label>
               <input id="patternFrames" class="num-box" type="number" min="1" max="255" step="1" value="1">
@@ -116,9 +111,9 @@
           <div id="panel-keypress" class="deck-panel hidden" role="tabpanel" aria-labelledby="tab-keypress">
             <div class="field-inline">
               <label for="keypressColor">LAYER</label>
-              <input id="keypressColor" class="color-box" type="color" value="#a3f02e"
+              <input id="keypressColor" class="color-box" type="color" value="#000000"
                 aria-label="Flat key-press colour">
-              <input id="keypressColorHex" class="hex-box" type="text" value="#A3F02E" maxlength="7" spellcheck="false"
+              <input id="keypressColorHex" class="hex-box" type="text" value="#000000" maxlength="7" spellcheck="false"
                 aria-label="Flat key-press hex colour">
             </div>
 
@@ -131,21 +126,6 @@
             </div>
 
             <button id="loadKeypressFileBtn" class="btn" type="button">LOAD FILE</button>
-          </div>
-
-          <!-- LIVE panel -->
-          <div id="panel-live" class="deck-panel hidden" role="tabpanel" aria-labelledby="tab-live">
-            <div class="field-inline">
-              <label for="liveColor">COLOUR</label>
-              <input id="liveColor" class="color-box" type="color" value="#a3f02e" aria-label="Live stream colour">
-              <input id="liveColorHex" class="hex-box" type="text" value="#A3F02E" maxlength="7" spellcheck="false"
-                aria-label="Live stream hex colour">
-            </div>
-            <div class="field-inline">
-              <label for="liveSeconds">SEC</label>
-              <input id="liveSeconds" class="num-box" type="number" min="0.5" max="600" step="0.5" value="8">
-            </div>
-            <span class="quiet-note">TEMPORARY — NOT SAVED</span>
           </div>
         </div>
       </div>
@@ -213,9 +193,8 @@
       <div class="popover-divider"></div>
 
       <p id="deviceInfoLine" class="popover-device">NO KEYBOARD CONNECTED</p>
-      <button id="activateProfileBtn" class="btn" type="button" style="width: 100%;" disabled>ACTIVATE P03</button>
 
-      <p class="popover-footnote">Keyboard firmware only reads back the key-press layer, not the base animation.</p>
+      <p class="popover-footnote">Onboard main lighting cannot be read back from the keyboard. Keep your local .json files as the source of truth.</p>
     </div>
   </main>
 

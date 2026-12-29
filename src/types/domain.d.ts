@@ -46,8 +46,7 @@ export interface TklKey {
 }
 
 export type ProfileId = 1 | 2 | 3;
-export type PreviewMode = 'keyboard' | 'source';
-export type DeckTab = 'upload' | 'keypress' | 'live';
+export type DeckTab = 'upload' | 'keypress';
 export type SourceKind = 'pattern' | 'file';
 export type PatternName = 'solid' | 'breathe' | 'gradient';
 export type KeypressMode = 'match' | 'clear' | 'keep';
@@ -89,13 +88,6 @@ export interface UploadOptionsState {
   delayMs: number;
 }
 
-export interface LiveState {
-  color: string;
-  seconds: number;
-  running: boolean;
-  remaining: number;
-}
-
 export interface LcdState {
   message: string;
   counter: string;
@@ -110,14 +102,11 @@ export interface AppState {
   activeProfile: ProfileId | null;
   selectedProfile: ProfileId;
   brightness: number;
-  profiles: Record<ProfileId, Frame | null>;
-  previewMode: PreviewMode;
   deckTab: DeckTab;
   source: SourceState;
   uploadOptions: UploadOptionsState;
   keypressColor: string;
   keypressReactive: boolean;
-  live: LiveState;
   files: FilesState;
   lcd: LcdState;
   hoverText: string | null;

@@ -1,45 +1,38 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-import { canRunDeviceAction } from '../state/store.js';
-import { qs, setDisabled } from './dom.js';
+import { selectActivateButton } from '../state/store.js';
+import { qs, setDisabled, setText } from './dom.js';
 
 /**
- * Band 2: KEYBOARD / SOURCE toggle, READ, FILES, and OPTIONS triggers.
+ * Band 2: Preview source label, fixed ACTIVATE slot button, FILES, and OPTIONS triggers.
  * @param {ReturnType<typeof import('../state/store.js').createStore>} store
  * @param {ReturnType<typeof import('../services/controller.js').createController>} actions
  */
 export function mountStageBar(store, actions) {
-  const modeKeyboardBtn = /** @type {HTMLButtonElement} */ (
-    qs('#modeKeyboardBtn')
+  const stageSourceLabel = qs('#stageSourceLabel');
+  const activateBtn = /** @type {HTMLButtonElement} */ (
+    qs('#activateProfileBtn')
   );
-  const modeSourceBtn = /** @type {HTMLButtonElement} */ (qs('#modeSourceBtn'));
-  const readBtn = /** @type {HTMLButtonElement} */ (qs('#readBtn'));
   const filesBtn = /** @type {HTMLButtonElement} */ (qs('#filesBtn'));
   const optionsBtn = /** @type {HTMLButtonElement} */ (qs('#optionsBtn'));
 
-  modeKeyboardBtn.addEventListener('click', () =>
-    actions.setPreviewMode('keyboard'),
-  );
-  modeSourceBtn.addEventListener('click', () =>
-    actions.setPreviewMode('source'),
-  );
-  readBtn.addEventListener('click', () => {
-    void actions.readSelectedProfile();
+  activateBtn.addEventListener('click', () => {
+    void actions.activateSelectedProfile();
   });
   filesBtn.addEventListener('click', () => actions.setFilesDrawerOpen());
   optionsBtn.addEventListener('click', () => actions.setOptionsOpen());
 
   return store.subscribe(
     state => {
-      modeKeyboardBtn.setAttribute(
-        'aria-pressed',
-        state.previewMode === 'keyboard' ? 'true' : 'false',
-      );
-      modeSourceBtn.setAttribute(
-        'aria-pressed',
-        state.previewMode === 'source' ? 'true' : 'false',
-      );
-      setDisabled(readBtn, !canRunDeviceAction(state));
+      const label = state.source.fileName
+        ? state.source.fileName.toUpperCase()
+        : state.source.label || 'NO SOURCE';
+      setText(stageSourceLabel, label);
+
+      const activate = selectActivateButton(state);
+      setText(activateBtn, activate.label);
+      setDisabled(activateBtn, activate.disabled);
+
       filesBtn.setAttribute(
         'aria-expanded',
         state.filesDrawerOpen ? 'true' : 'false',

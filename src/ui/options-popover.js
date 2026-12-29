@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-import { canRunDeviceAction, formatProfileCode } from '../state/store.js';
-import { qs, qsa, setDisabled, setHidden, setText } from './dom.js';
+import { qs, qsa, setHidden, setText } from './dom.js';
 
 /**
  * Anchored Options Popover (upload key-press mode, reactive fade, delay, device info).
@@ -21,9 +20,6 @@ export function mountOptionsPopover(store, actions) {
     qs('#uploadDelayInput', popover)
   );
   const deviceInfoLine = qs('#deviceInfoLine', popover);
-  const activateBtn = /** @type {HTMLButtonElement} */ (
-    qs('#activateProfileBtn', popover)
-  );
 
   for (const btn of kpModeBtns) {
     btn.addEventListener('click', () => {
@@ -49,10 +45,6 @@ export function mountOptionsPopover(store, actions) {
     );
     delayInput.value = String(ms);
     actions.updateUploadOptions({ delayMs: ms });
-  });
-
-  activateBtn.addEventListener('click', () => {
-    void actions.activateSelectedProfile();
   });
 
   document.addEventListener('pointerdown', event => {
@@ -97,9 +89,6 @@ export function mountOptionsPopover(store, actions) {
           ? `${info.name || 'Keyboard'} · FW ${info.firmware}`
           : 'NO KEYBOARD CONNECTED',
       );
-      const code = formatProfileCode(state.selectedProfile);
-      setText(activateBtn, `ACTIVATE P${code}`);
-      setDisabled(activateBtn, !canRunDeviceAction(state));
     },
     { immediate: true },
   );

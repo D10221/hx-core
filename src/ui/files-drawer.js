@@ -53,17 +53,9 @@ export function mountFilesDrawer(store, actions) {
       setDisabled(openFileBtn, !fsOk);
       setDisabled(
         saveBtn,
-        !fsOk ||
-          (!state.files.activeFileHandle &&
-            !state.source.frames.length &&
-            !state.profiles[state.selectedProfile]),
+        !fsOk || (!state.files.activeFileHandle && !state.source.frames.length),
       );
-      setDisabled(
-        saveAsBtn,
-        !fsOk ||
-          (!state.source.frames.length &&
-            !state.profiles[state.selectedProfile]),
-      );
+      setDisabled(saveAsBtn, !fsOk || !state.source.frames.length);
 
       setText(folderLabel, state.files.folderName || 'NO FOLDER LINKED');
       setText(folderCount, String(state.files.entries.length).padStart(2, '0'));

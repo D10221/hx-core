@@ -9,6 +9,7 @@ import {
   createStore,
   formatBrightnessPercent,
   formatProfileCode,
+  selectActivateButton,
   selectDisplayFrame,
   selectPrimaryActionLabel,
 } from '../src/state/store.js';
@@ -32,17 +33,22 @@ test('store notifies subscribers on updates and supports unsubscribe', () => {
   assert.deepEqual(seen, [3, 1, 2]);
 });
 
-test('selectors reflect profile, busy, tab, and preview mode', () => {
+test('selectors reflect profile, busy, tab, activate, and preview frames', () => {
   const state = createInitialState({ hidSupported: true });
   assert.equal(formatProfileCode(3), '03');
   assert.equal(formatBrightnessPercent(0), '0%');
   assert.equal(formatBrightnessPercent(255), '100%');
   assert.equal(canRunDeviceAction(state), false);
   assert.equal(selectPrimaryActionLabel(state), 'UPLOAD TO P03');
+  assert.deepEqual(selectActivateButton(state), {
+    label: 'ACTIVATE P03',
+    disabled: true,
+  });
 
   const connected = {
     ...state,
     connection: /** @type {const} */ ('connected'),
+    activeProfile: /** @type {const} */ (1),
     selectedProfile: /** @type {const} */ (2),
   };
   assert.equal(canRunDeviceAction(connected), true);
@@ -51,41 +57,22 @@ test('selectors reflect profile, busy, tab, and preview mode', () => {
     selectPrimaryActionLabel({ ...connected, deckTab: 'keypress' }),
     'APPLY TO P02',
   );
-  assert.equal(
-    selectPrimaryActionLabel({ ...connected, deckTab: 'live' }),
-    'START LIVE',
-  );
-  assert.equal(
-    selectPrimaryActionLabel({
-      ...connected,
-      deckTab: 'live',
-      live: { ...connected.live, running: true },
-    }),
-    'STOP LIVE',
-  );
+  assert.deepEqual(selectActivateButton(connected), {
+    label: 'ACTIVATE P02',
+    disabled: false,
+  });
+  assert.deepEqual(selectActivateButton({ ...connected, selectedProfile: 1 }), {
+    label: 'P01 ACTIVE',
+    disabled: true,
+  });
 
-  const bank = uniformColors([10, 20, 30]);
   const srcA = uniformColors([100, 0, 0]);
   const srcB = uniformColors([0, 0, 200]);
   const withData = {
     ...connected,
-    profiles: { 1: null, 2: bank, 3: null },
     source: { ...connected.source, frames: [srcA, srcB] },
   };
-  assert.equal(
-    selectDisplayFrame({ ...withData, previewMode: 'keyboard' }),
-    bank,
-  );
-  assert.equal(
-    selectDisplayFrame({ ...withData, previewMode: 'source' }, 0),
-    srcA,
-  );
-  assert.equal(
-    selectDisplayFrame({ ...withData, previewMode: 'source' }, 1),
-    srcB,
-  );
-  assert.equal(
-    selectDisplayFrame({ ...withData, previewMode: 'source' }, 2),
-    srcA,
-  );
+  assert.equal(selectDisplayFrame(withData, 0), srcA);
+  assert.equal(selectDisplayFrame(withData, 1), srcB);
+  assert.equal(selectDisplayFrame(withData, 2), srcA);
 });

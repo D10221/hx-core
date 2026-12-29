@@ -17,13 +17,11 @@ export function createInitialState({
     activeProfile: null,
     selectedProfile: 3,
     brightness: 204,
-    profiles: { 1: null, 2: null, 3: null },
-    previewMode: 'keyboard',
     deckTab: 'upload',
     source: {
       kind: 'pattern',
       patternName: 'solid',
-      patternColor: '#a3f02e',
+      patternColor: '#000000',
       patternFrames: 1,
       frames: [],
       keypress: null,
@@ -36,14 +34,8 @@ export function createInitialState({
       reactive: true,
       delayMs: 0,
     },
-    keypressColor: '#a3f02e',
+    keypressColor: '#000000',
     keypressReactive: true,
-    live: {
-      color: '#a3f02e',
-      seconds: 8,
-      running: false,
-      remaining: 8,
-    },
     files: {
       supported: fsSupported,
       folderName: null,
@@ -55,7 +47,7 @@ export function createInitialState({
     },
     lcd: {
       message: hidSupported
-        ? 'OFFLINE · CONNECT TO READ PROFILES'
+        ? 'OFFLINE · PREVIEW ONLY'
         : 'USE CHROME OR EDGE OVER LOCALHOST OR HTTPS',
       counter: '87 KEYS',
       tone: hidSupported ? 'normal' : 'error',
@@ -149,9 +141,6 @@ export function canRunDeviceAction(state) {
  */
 export function selectPrimaryActionLabel(state) {
   const code = formatProfileCode(state.selectedProfile);
-  if (state.deckTab === 'live') {
-    return state.live.running ? 'STOP LIVE' : 'START LIVE';
-  }
   if (state.deckTab === 'keypress') {
     return `APPLY TO P${code}`;
   }
@@ -159,15 +148,31 @@ export function selectPrimaryActionLabel(state) {
 }
 
 /**
- * Derive the active frame buffer to render on the 87-key stage.
+ * Derive the stage-bar activate button label and disabled state.
+ * @param {import('../types/domain.js').AppState} state
+ * @returns {{ label: string, disabled: boolean }}
+ */
+export function selectActivateButton(state) {
+  const code = formatProfileCode(state.selectedProfile);
+  const isActive =
+    state.connection === 'connected' &&
+    state.activeProfile === state.selectedProfile;
+  if (isActive) {
+    return { label: `P${code} ACTIVE`, disabled: true };
+  }
+  return {
+    label: `ACTIVATE P${code}`,
+    disabled: !canRunDeviceAction(state),
+  };
+}
+
+/**
+ * Derive the active preview frame buffer to render on the 87-key stage.
  * @param {import('../types/domain.js').AppState} state
  * @param {number} [animIndex]
  * @returns {import('../types/domain.js').Frame | null}
  */
 export function selectDisplayFrame(state, animIndex = 0) {
-  if (state.previewMode === 'source') {
-    if (!state.source.frames.length) return null;
-    return state.source.frames[animIndex % state.source.frames.length];
-  }
-  return state.profiles[state.selectedProfile];
+  if (!state.source.frames.length) return null;
+  return state.source.frames[animIndex % state.source.frames.length];
 }

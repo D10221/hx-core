@@ -199,7 +199,10 @@ select:focus-visible {
   border-right: 0;
 }
 
-.segmented button:hover:not(:disabled) {
+.segmented
+  button:hover:not(:disabled):not([aria-pressed="true"]):not(
+    [aria-selected="true"]
+  ) {
   color: var(--ink);
 }
 

@@ -4,11 +4,9 @@ import {
   generatePattern,
   hex,
   hexColor,
-  histogram,
   Keyboard,
   parseColor,
   uniformColors,
-  unpack,
 } from '../protocol/index.js';
 import { formatProfileCode } from '../state/store.js';
 import {
@@ -74,8 +72,6 @@ export function createController(store) {
   let kb = null;
   /** @type {HIDDevice | null} */
   let device = null;
-  /** @type {AbortController | null} */
-  let liveAbort = null;
   let sourceSeq = 0;
 
   /**
@@ -102,7 +98,7 @@ export function createController(store) {
    */
   function defaultCounter() {
     const s = store.getState();
-    if (s.previewMode === 'source' && s.source.frames.length) {
+    if (s.source.frames.length > 1) {
       const total = String(s.source.frames.length).padStart(2, '0');
       return `FRAME 01 / ${total}`;
     }
@@ -110,38 +106,35 @@ export function createController(store) {
   }
 
   /**
-   * Restore idle LCD readout reflecting connection & preview mode.
+   * Restore idle LCD readout reflecting connection, source, and slot status.
    */
   function syncIdleLcd() {
     const s = store.getState();
     if (s.connection === 'unsupported') return;
     if (s.connection !== 'connected') {
-      if (s.previewMode === 'source' && s.source.frames.length) {
-        setLcd('OFFLINE · SOURCE PREVIEW', defaultCounter(), 'normal', null);
-      } else {
-        setLcd('OFFLINE · CONNECT TO READ PROFILES', '87 KEYS', 'normal', null);
-      }
-      return;
-    }
-    if (s.previewMode === 'source') {
       if (s.source.error) {
         setLcd('SOURCE ERROR — SEE CONSOLE', '00 KEYS', 'error', null);
       } else {
-        const label = s.source.fileName
-          ? `READY · ${s.source.fileName.toUpperCase()}`
-          : 'READY · SOURCE PREVIEW';
-        setLcd(label, defaultCounter(), 'accent', null);
+        setLcd('OFFLINE · PREVIEW ONLY', defaultCounter(), 'normal', null);
       }
-    } else {
-      const p = formatProfileCode(s.selectedProfile);
-      const loaded = s.profiles[s.selectedProfile] !== null;
+      return;
+    }
+    if (s.source.error) {
+      setLcd('SOURCE ERROR — SEE CONSOLE', '00 KEYS', 'error', null);
+      return;
+    }
+    const target = formatProfileCode(s.selectedProfile);
+    if (s.activeProfile !== null && s.activeProfile !== s.selectedProfile) {
+      const active = formatProfileCode(s.activeProfile);
       setLcd(
-        loaded ? `READY · PROFILE ${p} BANK` : `PROFILE ${p} · CLICK READ`,
-        '87 KEYS',
+        `TARGET P${target} · KEYBOARD ON P${active}`,
+        defaultCounter(),
         'normal',
         null,
       );
+      return;
     }
+    setLcd(`READY · P${target} ACTIVE`, defaultCounter(), 'accent', null);
   }
 
   /**
@@ -154,7 +147,7 @@ export function createController(store) {
     if (s.busy !== null) return;
     if (!kb || s.connection !== 'connected') {
       logger.warn(`${label}: keyboard not connected`);
-      setLcd('OFFLINE · CONNECT TO READ PROFILES', '87 KEYS', 'normal', null);
+      setLcd('OFFLINE · PREVIEW ONLY', defaultCounter(), 'normal', null);
       return;
     }
     store.setState({ busy: label });
@@ -194,24 +187,11 @@ export function createController(store) {
     );
   }
 
-  /**
-   * Read per-key bank (`0x22`) for a single profile.
-   * @param {import('../types/domain.js').ProfileId} profile
-   */
-  async function readSingleBank(profile) {
-    if (!kb) return;
-    const colors = unpack(await kb.readProfile(profile));
-    logger.info(`Profile ${profile} bank:`, histogram(colors));
-    store.setState(prev => ({
-      profiles: { ...prev.profiles, [profile]: colors },
-    }));
-  }
-
   /** @param {HIDDevice} target */
   async function attachDevice(target) {
     if (kb) await disconnect();
     store.setState({ connection: 'connecting' });
-    setLcd('CONNECTING…', '87 KEYS', 'accent', null);
+    setLcd('CONNECTING…', defaultCounter(), 'accent', null);
 
     const client = new Keyboard(target);
     try {
@@ -219,39 +199,30 @@ export function createController(store) {
     } catch (err) {
       logger.error('Failed to open WebHID device', err);
       store.setState({ connection: 'offline' });
-      setLcd('CONNECT FAILED — SEE CONSOLE', '87 KEYS', 'error', null);
+      setLcd('CONNECT FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
       return;
     }
 
     kb = client;
     device = target;
-    store.setState({
-      connection: 'connected',
-      profiles: { 1: null, 2: null, 3: null },
-    });
+    store.setState({ connection: 'connected' });
     logger.info(
       `Opened HID ${target.productName || 'device'} (${hex(target.vendorId, 4).toUpperCase()}:${hex(target.productId, 4).toUpperCase()})`,
     );
 
     try {
       await refreshDeviceInfo();
-      setLcd('READING PROFILES…', '01 / 03', 'accent', 0.15);
-      for (const p of /** @type {const} */ ([1, 2, 3])) {
-        await readSingleBank(p);
-        setLcd('READING PROFILES…', `0${p} / 03`, 'accent', p / 3);
-      }
       const active =
         store.getState().activeProfile ?? store.getState().selectedProfile;
       store.setState({ selectedProfile: active });
       syncIdleLcd();
     } catch (err) {
       logger.warn('Initial device read failed', err);
-      setLcd('READ FAILED — SEE CONSOLE', '87 KEYS', 'error', null);
+      setLcd('READ FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
     }
   }
 
   async function disconnect() {
-    if (liveAbort) liveAbort.abort();
     const prevKb = kb;
     kb = null;
     device = null;
@@ -259,9 +230,7 @@ export function createController(store) {
       connection: 'offline',
       deviceInfo: null,
       activeProfile: null,
-      profiles: { 1: null, 2: null, 3: null },
       busy: null,
-      live: { ...store.getState().live, running: false },
     });
     if (prevKb) {
       try {
@@ -318,12 +287,6 @@ export function createController(store) {
   function buildSavePayload() {
     const s = store.getState();
     const code = formatProfileCode(s.selectedProfile);
-    if (s.previewMode === 'keyboard' && s.profiles[s.selectedProfile]) {
-      return {
-        suggestedName: `profile-${code}.json`,
-        data: s.profiles[s.selectedProfile],
-      };
-    }
     if (s.source.frames.length) {
       /** @type {Record<string, unknown>} */
       const payload = {
@@ -476,37 +439,10 @@ export function createController(store) {
       }
     },
 
-    /** @param {import('../types/domain.js').PreviewMode} mode */
-    setPreviewMode(mode) {
-      store.setState({ previewMode: mode, hoverText: null });
-      syncIdleLcd();
-    },
-
     /** @param {import('../types/domain.js').DeckTab} tab */
     setDeckTab(tab) {
       store.setState({ deckTab: tab });
-      if (tab === 'live') {
-        const s = store.getState();
-        setLcd(
-          'LIVE MODE · TEMPORARY STREAM',
-          `${s.live.seconds.toFixed(1).padStart(4, '0')} S`,
-          'normal',
-          null,
-        );
-      } else {
-        syncIdleLcd();
-      }
-    },
-
-    async readSelectedProfile() {
-      const profile = store.getState().selectedProfile;
-      const code = formatProfileCode(profile);
-      await runDeviceAction(`Read P${code}`, async () => {
-        setLcd(`READING PROFILE ${code}…`, '87 KEYS', 'accent', 0.4);
-        await readSingleBank(profile);
-        store.setState({ previewMode: 'keyboard' });
-        setLcd(`READ · PROFILE ${code}`, '87 KEYS', 'accent', null);
-      });
+      syncIdleLcd();
     },
 
     /** @param {boolean} [open] */
@@ -536,7 +472,6 @@ export function createController(store) {
     updatePattern(patch) {
       store.setState(prev => ({
         source: { ...prev.source, ...patch, kind: 'pattern' },
-        previewMode: 'source',
         files: { ...prev.files, dirty: true },
       }));
       rebuildPatternSource();
@@ -558,25 +493,6 @@ export function createController(store) {
     /** @param {boolean} enabled */
     setKeypressReactive(enabled) {
       store.setState({ keypressReactive: enabled });
-    },
-
-    /** @param {Partial<import('../types/domain.js').LiveState>} patch */
-    updateLive(patch) {
-      store.setState(prev => {
-        const nextLive = { ...prev.live, ...patch };
-        return {
-          live: nextLive,
-          lcd:
-            prev.deckTab === 'live' && !nextLive.running
-              ? {
-                  message: 'LIVE MODE · TEMPORARY STREAM',
-                  counter: `${nextLive.seconds.toFixed(1).padStart(4, '0')} S`,
-                  tone: 'normal',
-                  progress: null,
-                }
-              : prev.lcd,
-        };
-      });
     },
 
     async openFile() {
@@ -631,7 +547,6 @@ export function createController(store) {
             fileName: parsed.fileName,
             error: null,
           },
-          previewMode: 'source',
           files: {
             ...prev.files,
             activeFileHandle: handle,
@@ -719,11 +634,6 @@ export function createController(store) {
           if (!kb) return;
           setLcd(`WRITING P${code} KEY-PRESS…`, '87 KEYS', 'accent', 0.5);
           const result = await kb.saveProfile(profile, colors);
-          const readColors = unpack(result.got);
-          store.setState(prev => ({
-            profiles: { ...prev.profiles, [profile]: readColors },
-            previewMode: 'keyboard',
-          }));
           if (!result.exact) {
             logger.warn(
               `Key-press bank mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`,
@@ -748,14 +658,6 @@ export function createController(store) {
 
     async runPrimaryAction() {
       const s = store.getState();
-      if (s.deckTab === 'live') {
-        if (s.live.running) {
-          actions.stopLive();
-        } else {
-          await actions.startLive();
-        }
-        return;
-      }
       if (s.deckTab === 'keypress') {
         await actions.applyKeypressSettings();
         return;
@@ -821,10 +723,6 @@ export function createController(store) {
             1,
           );
           const result = await kb.saveProfile(profile, kpColors);
-          const gotColors = unpack(result.got);
-          store.setState(prev => ({
-            profiles: { ...prev.profiles, [profile]: gotColors },
-          }));
           if (!result.exact) {
             logger.warn(
               `Key-press mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`,
@@ -836,11 +734,6 @@ export function createController(store) {
           }
         } else {
           logger.info(`Key-press layer left unchanged on P${code}`);
-          try {
-            await readSingleBank(profile);
-          } catch (err) {
-            logger.debug('Post-upload bank refresh skipped', err);
-          }
         }
 
         await kb.setActiveProfile(profile);
@@ -871,11 +764,6 @@ export function createController(store) {
         if (!kb) return;
         setLcd(`WRITING P${code} KEY-PRESS…`, '87 KEYS', 'accent', 0.4);
         const result = await kb.saveProfile(profile, uniformColors(rgb));
-        const gotColors = unpack(result.got);
-        store.setState(prev => ({
-          profiles: { ...prev.profiles, [profile]: gotColors },
-          previewMode: 'keyboard',
-        }));
         if (!result.exact) {
           logger.warn(
             `Key-press mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`,
@@ -891,89 +779,6 @@ export function createController(store) {
         );
         setLcd(`SAVED · P${code} KEY-PRESS`, '87 KEYS', 'accent', null);
       });
-    },
-
-    async startLive() {
-      const s = store.getState();
-      if (s.busy !== null) return;
-      if (!kb || s.connection !== 'connected') {
-        setLcd('OFFLINE · CONNECT TO STREAM', '87 KEYS', 'normal', null);
-        return;
-      }
-      let rgb;
-      try {
-        rgb = parseColor(s.live.color);
-      } catch (err) {
-        logger.error('Invalid live color', err);
-        setLcd('INVALID COLOUR', '—', 'error', null);
-        return;
-      }
-      const seconds = Math.max(0.5, Number(s.live.seconds) || 8);
-      const controller = new AbortController();
-      liveAbort = controller;
-      store.setState({
-        busy: 'live',
-        live: { ...s.live, running: true, remaining: seconds },
-      });
-
-      const started = Date.now();
-      const timer = setInterval(() => {
-        if (!liveAbort) return;
-        const left = Math.max(0, seconds - (Date.now() - started) / 1000);
-        const progress = Math.min(1, (Date.now() - started) / (seconds * 1000));
-        store.setState(prev => ({
-          live: { ...prev.live, remaining: left },
-        }));
-        setLcd(
-          'STREAMING · TEMPORARY',
-          `${left.toFixed(1).padStart(4, '0')} S`,
-          'accent',
-          progress,
-        );
-      }, 100);
-
-      try {
-        await kb.live(rgb, seconds, { signal: controller.signal });
-        if (controller.signal.aborted) {
-          logger.info('Live stream stopped');
-          setLcd(
-            'LIVE STREAM STOPPED',
-            `${seconds.toFixed(1).padStart(4, '0')} S`,
-            'normal',
-            null,
-          );
-        } else {
-          logger.info(`Live stream finished (${hexColor(rgb)}, ${seconds}s)`);
-          setLcd(
-            'LIVE FINISHED · REVERTED',
-            `${seconds.toFixed(1).padStart(4, '0')} S`,
-            'accent',
-            null,
-          );
-        }
-      } catch (err) {
-        logger.error('Live stream failed', err);
-        setLcd('FAILED — SEE CONSOLE', '—', 'error', null);
-      } finally {
-        clearInterval(timer);
-        liveAbort = null;
-        store.setState(prev => ({
-          busy: null,
-          live: { ...prev.live, running: false, remaining: seconds },
-        }));
-      }
-    },
-
-    stopLive() {
-      if (liveAbort) {
-        liveAbort.abort();
-        setLcd(
-          'STOPPING STREAM…',
-          store.getState().lcd.counter,
-          'normal',
-          null,
-        );
-      }
     },
   };
 

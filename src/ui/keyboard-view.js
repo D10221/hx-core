@@ -52,8 +52,6 @@ export function mountKeyboardView(store, actions) {
   let animIndex = 0;
   /** @type {import('../types/domain.js').Frame[] | null} */
   let lastFramesRef = null;
-  /** @type {import('../types/domain.js').PreviewMode | null} */
-  let lastMode = null;
 
   /** @param {import('../types/domain.js').Frame | null} frame */
   function paint(frame) {
@@ -87,11 +85,9 @@ export function mountKeyboardView(store, actions) {
   const unsub = store.subscribe(
     state => {
       const framesChanged = state.source.frames !== lastFramesRef;
-      const modeChanged = state.previewMode !== lastMode;
       lastFramesRef = state.source.frames;
-      lastMode = state.previewMode;
 
-      if (framesChanged || modeChanged) {
+      if (framesChanged) {
         animIndex = 0;
         stopAnim();
       }
@@ -99,14 +95,13 @@ export function mountKeyboardView(store, actions) {
       paint(selectDisplayFrame(state, animIndex));
 
       const shouldAnimate =
-        state.previewMode === 'source' &&
         state.source.frames.length > 1 &&
         !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
       if (shouldAnimate && timer === null) {
         timer = window.setInterval(() => {
           const cur = store.getState();
-          if (cur.previewMode !== 'source' || cur.source.frames.length <= 1) {
+          if (cur.source.frames.length <= 1) {
             stopAnim();
             return;
           }

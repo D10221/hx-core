@@ -18,7 +18,8 @@ For user setup and hardware disclaimers, read [`README.md`](README.md).
 - `src/protocol/` must stay **pure and DOM-free** so Node tests run directly without mocks of browser globals.
 - **Preserve exact HID wire formats and packet sequences** (`src/protocol/codec.js`, `src/protocol/keyboard.js`). Never skip the `0x30` per-profile store read-before-write guard in `uploadAnimation`.
 - Supported hardware IDs only: `0951:16e6` and `03f0:098f`, vendor usage page `0xFF13`, 64-byte WebHID reports (report ID `0`).
-- Remember the firmware limitation: base animation frames (`0xA5`) cannot be read back; `READ` / `KEYBOARD` view reflects the key-press layer (`0x22`).
+- Remember the firmware limitation: base animation frames (`0xA5`) cannot be read back (`0x24`/`0x25` return `ec 00` unsupported on hardware; NGENUITY has no read option either). `0x22` holds only the separate reactive/key-press layer.
+- Product scope: focus on tweakable **onboard** backlight stored in slots `01–03` (local `.json` files as source of truth), not complex effects management or continuous direct-mode streaming (for direct mode, users should use OpenRGB or `my-hx-kyb`).
 
 ## UI & UX Invariants
 

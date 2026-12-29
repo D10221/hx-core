@@ -32,7 +32,7 @@ function bindColorPair(colorInput, hexInput, onChange) {
 }
 
 /**
- * Band 5: Fixed-height control deck (UPLOAD / KEY-PRESS / LIVE) + fixed primary CTA.
+ * Band 5: Fixed-height control deck (UPLOAD / KEY-PRESS) + fixed primary CTA.
  * @param {ReturnType<typeof import('../state/store.js').createStore>} store
  * @param {ReturnType<typeof import('../services/controller.js').createController>} actions
  */
@@ -40,7 +40,6 @@ export function mountControlDeck(store, actions) {
   const tabBtns = /** @type {HTMLButtonElement[]} */ (qsa('[data-deck-tab]'));
   const panelUpload = qs('#panel-upload');
   const panelKeypress = qs('#panel-keypress');
-  const panelLive = qs('#panel-live');
 
   const srcPatternBtn = /** @type {HTMLButtonElement} */ (qs('#srcPatternBtn'));
   const srcFileBtn = /** @type {HTMLButtonElement} */ (qs('#srcFileBtn'));
@@ -69,16 +68,12 @@ export function mountControlDeck(store, actions) {
     qs('#loadKeypressFileBtn')
   );
 
-  const liveColor = /** @type {HTMLInputElement} */ (qs('#liveColor'));
-  const liveColorHex = /** @type {HTMLInputElement} */ (qs('#liveColorHex'));
-  const liveSeconds = /** @type {HTMLInputElement} */ (qs('#liveSeconds'));
-
   const primaryBtn = /** @type {HTMLButtonElement} */ (qs('#primaryActionBtn'));
 
   for (const btn of tabBtns) {
     btn.addEventListener('click', () => {
       const tab = btn.dataset.deckTab;
-      if (tab === 'upload' || tab === 'keypress' || tab === 'live') {
+      if (tab === 'upload' || tab === 'keypress') {
         actions.setDeckTab(tab);
       }
     });
@@ -91,7 +86,6 @@ export function mountControlDeck(store, actions) {
     if (store.getState().source.fileName) {
       store.setState(prev => ({
         source: { ...prev.source, kind: 'file' },
-        previewMode: 'source',
       }));
     } else {
       actions.setFilesDrawerOpen(true);
@@ -132,15 +126,6 @@ export function mountControlDeck(store, actions) {
     void actions.loadKeypressFromFile();
   });
 
-  bindColorPair(liveColor, liveColorHex, val => {
-    actions.updateLive({ color: val });
-  });
-  liveSeconds.addEventListener('change', () => {
-    const sec = Math.max(0.5, Math.min(600, Number(liveSeconds.value) || 8));
-    liveSeconds.value = String(sec);
-    actions.updateLive({ seconds: sec });
-  });
-
   primaryBtn.addEventListener('click', () => {
     void actions.runPrimaryAction();
   });
@@ -155,7 +140,6 @@ export function mountControlDeck(store, actions) {
       }
       setHidden(panelUpload, state.deckTab !== 'upload');
       setHidden(panelKeypress, state.deckTab !== 'keypress');
-      setHidden(panelLive, state.deckTab !== 'live');
 
       const isPattern = state.source.kind === 'pattern';
       srcPatternBtn.setAttribute('aria-pressed', isPattern ? 'true' : 'false');
@@ -186,22 +170,11 @@ export function mountControlDeck(store, actions) {
         !state.keypressReactive ? 'true' : 'false',
       );
 
-      if (document.activeElement !== liveColorHex) {
-        liveColor.value = state.live.color;
-        liveColorHex.value = state.live.color.toUpperCase();
-      }
-      if (document.activeElement !== liveSeconds) {
-        liveSeconds.value = String(state.live.seconds);
-      }
-
       const canAct = canRunDeviceAction(state);
-      const isStopping = state.deckTab === 'live' && state.live.running;
       setDisabled(loadKeypressFileBtn, !canAct || !state.files.supported);
       setDisabled(quickOpenFileBtn, !state.files.supported);
-      setDisabled(primaryBtn, isStopping ? false : !canAct);
+      setDisabled(primaryBtn, !canAct);
       setText(primaryBtn, selectPrimaryActionLabel(state));
-      primaryBtn.classList.toggle('btn-danger', isStopping);
-      primaryBtn.classList.toggle('btn-accent', !isStopping);
     },
     { immediate: true },
   );
