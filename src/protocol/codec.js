@@ -17,7 +17,7 @@ export class ProtocolError extends Error {
  * @returns {Promise<void>}
  */
 export function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 /**
@@ -43,9 +43,13 @@ export function toBytes(payload) {
   if (payload == null) return new Uint8Array(0);
   if (payload instanceof Uint8Array) return payload;
   if (ArrayBuffer.isView(payload)) {
-    return new Uint8Array(payload.buffer, payload.byteOffset, payload.byteLength);
+    return new Uint8Array(
+      payload.buffer,
+      payload.byteOffset,
+      payload.byteLength,
+    );
   }
-  return Uint8Array.from(payload, (v) => Number(v) & 0xff);
+  return Uint8Array.from(payload, v => Number(v) & 0xff);
 }
 
 /**
@@ -58,7 +62,8 @@ export function pack(colors) {
   const limit = Math.min(colors.length, NLEDS);
   for (let idx = 0; idx < limit; idx++) {
     const [r, g, b] = colors[idx];
-    const pos = Math.floor(idx / 12) * 48 + (Math.floor(idx / 6) & 1) * 8 + (idx % 6);
+    const pos =
+      Math.floor(idx / 12) * 48 + (Math.floor(idx / 6) & 1) * 8 + (idx % 6);
     buf[pos] = g & 0xff;
     buf[pos + 16] = r & 0xff;
     buf[pos + 32] = b & 0xff;
@@ -75,7 +80,8 @@ export function unpack(buf) {
   /** @type {import('../types/domain.js').Frame} */
   const out = [];
   for (let idx = 0; idx < NLEDS; idx++) {
-    const pos = Math.floor(idx / 12) * 48 + (Math.floor(idx / 6) & 1) * 8 + (idx % 6);
+    const pos =
+      Math.floor(idx / 12) * 48 + (Math.floor(idx / 6) & 1) * 8 + (idx % 6);
     out.push([buf[pos + 16], buf[pos], buf[pos + 32]]);
   }
   return out;

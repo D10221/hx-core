@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 identityapproved
 
-import { NLEDS } from './constants.js';
 import { ProtocolError } from './codec.js';
+import { NLEDS } from './constants.js';
 
 /**
  * Format an unsigned integer as zero-padded lowercase hex.
@@ -20,7 +20,7 @@ export function hex(value, width = 2) {
  * @returns {string}
  */
 export function hexColor(rgb) {
-  return `#${rgb.map((v) => (Number(v) & 0xff).toString(16).padStart(2, '0')).join('')}`;
+  return `#${rgb.map(v => (Number(v) & 0xff).toString(16).padStart(2, '0')).join('')}`;
 }
 
 /**
@@ -32,7 +32,10 @@ export function parseColor(value) {
   if (typeof value === 'string') {
     let text = value.trim().replace(/^#/, '');
     if (/^[0-9a-f]{3}$/i.test(text)) {
-      text = text.split('').map((c) => c + c).join('');
+      text = text
+        .split('')
+        .map(c => c + c)
+        .join('');
     }
     if (!/^[0-9a-f]{6}$/i.test(text)) {
       throw new ProtocolError(`invalid colour ${JSON.stringify(value)}`);
@@ -47,7 +50,11 @@ export function parseColor(value) {
     if (arr.length < 3) {
       throw new ProtocolError('a colour needs three components');
     }
-    return [Number(arr[0]) & 0xff, Number(arr[1]) & 0xff, Number(arr[2]) & 0xff];
+    return [
+      Number(arr[0]) & 0xff,
+      Number(arr[1]) & 0xff,
+      Number(arr[2]) & 0xff,
+    ];
   }
   throw new ProtocolError(`invalid colour ${JSON.stringify(value)}`);
 }

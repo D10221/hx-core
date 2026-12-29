@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-import test from 'node:test';
 import assert from 'node:assert/strict';
-
+import test from 'node:test';
+import { TKL_KEYS } from '../src/data/tkl-layout.js';
 import {
   BUFLEN,
-  DEAD_LEDS,
-  NLEDS,
-  ProtocolError,
   brightest,
+  DEAD_LEDS,
   generatePattern,
   histogram,
+  NLEDS,
+  ProtocolError,
   pack,
   parseColor,
   parseKeypressFile,
@@ -18,15 +18,20 @@ import {
   uniformColors,
   unpack,
 } from '../src/protocol/index.js';
-import { TKL_KEYS } from '../src/data/tkl-layout.js';
 
 test('TKL geometry covers exactly the 87 live LEDs', () => {
   assert.equal(TKL_KEYS.length, 87);
   assert.equal(NLEDS - DEAD_LEDS.size, 87);
   const seen = new Set();
   for (const key of TKL_KEYS) {
-    assert.ok(key.index >= 0 && key.index < NLEDS, `index ${key.index} out of range`);
-    assert.ok(!DEAD_LEDS.has(key.index), `dead LED ${key.index} should not appear`);
+    assert.ok(
+      key.index >= 0 && key.index < NLEDS,
+      `index ${key.index} out of range`,
+    );
+    assert.ok(
+      !DEAD_LEDS.has(key.index),
+      `dead LED ${key.index} should not appear`,
+    );
     assert.ok(!seen.has(key.index), `duplicate index ${key.index}`);
     seen.add(key.index);
   }
@@ -111,7 +116,13 @@ test('parsePreset and parseKeypressFile support all accepted shapes', () => {
   assert.equal(singleObj.frames.length, 1);
   assert.deepEqual(singleObj.frames[0][93], [0x10, 0x20, 0x30]);
 
-  const bareFrames = [[[1, 2, 3]], [[4, 5, 6], [7, 8, 9]]];
+  const bareFrames = [
+    [[1, 2, 3]],
+    [
+      [4, 5, 6],
+      [7, 8, 9],
+    ],
+  ];
   const parsed = parsePreset(bareFrames);
   assert.equal(parsed.frames.length, 2);
   assert.deepEqual(parsed.frames[0][0], [1, 2, 3]);
@@ -147,5 +158,8 @@ test('histogram and brightest', () => {
   const colors = uniformColors([255, 0, 0]);
   colors[0] = [0, 0, 255];
   assert.equal(histogram(colors), '93 x #ff0000, 1 x #0000ff');
-  assert.deepEqual(brightest([[[1, 2, 3]], [[10, 20, 30]], [[4, 4, 4]]]), [10, 20, 30]);
+  assert.deepEqual(
+    brightest([[[1, 2, 3]], [[10, 20, 30]], [[4, 4, 4]]]),
+    [10, 20, 30],
+  );
 });

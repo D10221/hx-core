@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 import { hexColor, parseColor } from '../protocol/index.js';
-import { canRunDeviceAction, selectPrimaryActionLabel } from '../state/store.js';
+import {
+  canRunDeviceAction,
+  selectPrimaryActionLabel,
+} from '../state/store.js';
 import { qs, qsa, setDisabled, setHidden, setText } from './dom.js';
 
 /**
@@ -45,16 +48,26 @@ export function mountControlDeck(store, actions) {
   const fileControls = qs('#fileControls');
   const patternName = /** @type {HTMLSelectElement} */ (qs('#patternName'));
   const patternColor = /** @type {HTMLInputElement} */ (qs('#patternColor'));
-  const patternColorHex = /** @type {HTMLInputElement} */ (qs('#patternColorHex'));
+  const patternColorHex = /** @type {HTMLInputElement} */ (
+    qs('#patternColorHex')
+  );
   const patternFrames = /** @type {HTMLInputElement} */ (qs('#patternFrames'));
   const activeFilePill = qs('#activeFilePill');
-  const quickOpenFileBtn = /** @type {HTMLButtonElement} */ (qs('#quickOpenFileBtn'));
+  const quickOpenFileBtn = /** @type {HTMLButtonElement} */ (
+    qs('#quickOpenFileBtn')
+  );
 
   const keypressColor = /** @type {HTMLInputElement} */ (qs('#keypressColor'));
-  const keypressColorHex = /** @type {HTMLInputElement} */ (qs('#keypressColorHex'));
+  const keypressColorHex = /** @type {HTMLInputElement} */ (
+    qs('#keypressColorHex')
+  );
   const reactiveOnBtn = /** @type {HTMLButtonElement} */ (qs('#reactiveOnBtn'));
-  const reactiveOffBtn = /** @type {HTMLButtonElement} */ (qs('#reactiveOffBtn'));
-  const loadKeypressFileBtn = /** @type {HTMLButtonElement} */ (qs('#loadKeypressFileBtn'));
+  const reactiveOffBtn = /** @type {HTMLButtonElement} */ (
+    qs('#reactiveOffBtn')
+  );
+  const loadKeypressFileBtn = /** @type {HTMLButtonElement} */ (
+    qs('#loadKeypressFileBtn')
+  );
 
   const liveColor = /** @type {HTMLInputElement} */ (qs('#liveColor'));
   const liveColorHex = /** @type {HTMLInputElement} */ (qs('#liveColorHex'));
@@ -76,7 +89,7 @@ export function mountControlDeck(store, actions) {
   });
   srcFileBtn.addEventListener('click', () => {
     if (store.getState().source.fileName) {
-      store.setState((prev) => ({
+      store.setState(prev => ({
         source: { ...prev.source, kind: 'file' },
         previewMode: 'source',
       }));
@@ -91,11 +104,14 @@ export function mountControlDeck(store, actions) {
       actions.updatePattern({ patternName: val });
     }
   });
-  bindColorPair(patternColor, patternColorHex, (val) => {
+  bindColorPair(patternColor, patternColorHex, val => {
     actions.updatePattern({ patternColor: val });
   });
   patternFrames.addEventListener('change', () => {
-    const count = Math.max(1, Math.min(255, Math.trunc(Number(patternFrames.value) || 1)));
+    const count = Math.max(
+      1,
+      Math.min(255, Math.trunc(Number(patternFrames.value) || 1)),
+    );
     patternFrames.value = String(count);
     actions.updatePattern({ patternFrames: count });
   });
@@ -103,16 +119,20 @@ export function mountControlDeck(store, actions) {
     void actions.openFile();
   });
 
-  bindColorPair(keypressColor, keypressColorHex, (val) => {
+  bindColorPair(keypressColor, keypressColorHex, val => {
     actions.setKeypressColor(val);
   });
-  reactiveOnBtn.addEventListener('click', () => actions.setKeypressReactive(true));
-  reactiveOffBtn.addEventListener('click', () => actions.setKeypressReactive(false));
+  reactiveOnBtn.addEventListener('click', () =>
+    actions.setKeypressReactive(true),
+  );
+  reactiveOffBtn.addEventListener('click', () =>
+    actions.setKeypressReactive(false),
+  );
   loadKeypressFileBtn.addEventListener('click', () => {
     void actions.loadKeypressFromFile();
   });
 
-  bindColorPair(liveColor, liveColorHex, (val) => {
+  bindColorPair(liveColor, liveColorHex, val => {
     actions.updateLive({ color: val });
   });
   liveSeconds.addEventListener('change', () => {
@@ -125,52 +145,64 @@ export function mountControlDeck(store, actions) {
     void actions.runPrimaryAction();
   });
 
-  return store.subscribe((state) => {
-    for (const btn of tabBtns) {
-      btn.setAttribute('aria-selected', btn.dataset.deckTab === state.deckTab ? 'true' : 'false');
-    }
-    setHidden(panelUpload, state.deckTab !== 'upload');
-    setHidden(panelKeypress, state.deckTab !== 'keypress');
-    setHidden(panelLive, state.deckTab !== 'live');
+  return store.subscribe(
+    state => {
+      for (const btn of tabBtns) {
+        btn.setAttribute(
+          'aria-selected',
+          btn.dataset.deckTab === state.deckTab ? 'true' : 'false',
+        );
+      }
+      setHidden(panelUpload, state.deckTab !== 'upload');
+      setHidden(panelKeypress, state.deckTab !== 'keypress');
+      setHidden(panelLive, state.deckTab !== 'live');
 
-    const isPattern = state.source.kind === 'pattern';
-    srcPatternBtn.setAttribute('aria-pressed', isPattern ? 'true' : 'false');
-    srcFileBtn.setAttribute('aria-pressed', !isPattern ? 'true' : 'false');
-    setHidden(patternControls, !isPattern);
-    setHidden(fileControls, isPattern);
+      const isPattern = state.source.kind === 'pattern';
+      srcPatternBtn.setAttribute('aria-pressed', isPattern ? 'true' : 'false');
+      srcFileBtn.setAttribute('aria-pressed', !isPattern ? 'true' : 'false');
+      setHidden(patternControls, !isPattern);
+      setHidden(fileControls, isPattern);
 
-    patternName.value = state.source.patternName;
-    if (document.activeElement !== patternColorHex) {
-      patternColor.value = state.source.patternColor;
-      patternColorHex.value = state.source.patternColor.toUpperCase();
-    }
-    if (document.activeElement !== patternFrames) {
-      patternFrames.value = String(state.source.patternFrames);
-    }
-    setText(activeFilePill, state.source.fileName || 'NO FILE OPEN');
+      patternName.value = state.source.patternName;
+      if (document.activeElement !== patternColorHex) {
+        patternColor.value = state.source.patternColor;
+        patternColorHex.value = state.source.patternColor.toUpperCase();
+      }
+      if (document.activeElement !== patternFrames) {
+        patternFrames.value = String(state.source.patternFrames);
+      }
+      setText(activeFilePill, state.source.fileName || 'NO FILE OPEN');
 
-    if (document.activeElement !== keypressColorHex) {
-      keypressColor.value = state.keypressColor;
-      keypressColorHex.value = state.keypressColor.toUpperCase();
-    }
-    reactiveOnBtn.setAttribute('aria-pressed', state.keypressReactive ? 'true' : 'false');
-    reactiveOffBtn.setAttribute('aria-pressed', !state.keypressReactive ? 'true' : 'false');
+      if (document.activeElement !== keypressColorHex) {
+        keypressColor.value = state.keypressColor;
+        keypressColorHex.value = state.keypressColor.toUpperCase();
+      }
+      reactiveOnBtn.setAttribute(
+        'aria-pressed',
+        state.keypressReactive ? 'true' : 'false',
+      );
+      reactiveOffBtn.setAttribute(
+        'aria-pressed',
+        !state.keypressReactive ? 'true' : 'false',
+      );
 
-    if (document.activeElement !== liveColorHex) {
-      liveColor.value = state.live.color;
-      liveColorHex.value = state.live.color.toUpperCase();
-    }
-    if (document.activeElement !== liveSeconds) {
-      liveSeconds.value = String(state.live.seconds);
-    }
+      if (document.activeElement !== liveColorHex) {
+        liveColor.value = state.live.color;
+        liveColorHex.value = state.live.color.toUpperCase();
+      }
+      if (document.activeElement !== liveSeconds) {
+        liveSeconds.value = String(state.live.seconds);
+      }
 
-    const canAct = canRunDeviceAction(state);
-    const isStopping = state.deckTab === 'live' && state.live.running;
-    setDisabled(loadKeypressFileBtn, !canAct || !state.files.supported);
-    setDisabled(quickOpenFileBtn, !state.files.supported);
-    setDisabled(primaryBtn, isStopping ? false : !canAct);
-    setText(primaryBtn, selectPrimaryActionLabel(state));
-    primaryBtn.classList.toggle('btn-danger', isStopping);
-    primaryBtn.classList.toggle('btn-accent', !isStopping);
-  }, { immediate: true });
+      const canAct = canRunDeviceAction(state);
+      const isStopping = state.deckTab === 'live' && state.live.running;
+      setDisabled(loadKeypressFileBtn, !canAct || !state.files.supported);
+      setDisabled(quickOpenFileBtn, !state.files.supported);
+      setDisabled(primaryBtn, isStopping ? false : !canAct);
+      setText(primaryBtn, selectPrimaryActionLabel(state));
+      primaryBtn.classList.toggle('btn-danger', isStopping);
+      primaryBtn.classList.toggle('btn-accent', !isStopping);
+    },
+    { immediate: true },
+  );
 }

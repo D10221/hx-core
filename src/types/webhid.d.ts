@@ -21,8 +21,14 @@ interface HIDDevice {
   open(): Promise<void>;
   close(): Promise<void>;
   sendReport(reportId: number, data: BufferSource): Promise<void>;
-  addEventListener(type: 'inputreport', listener: (event: HIDInputReportEvent) => void): void;
-  removeEventListener(type: 'inputreport', listener: (event: HIDInputReportEvent) => void): void;
+  addEventListener(
+    type: 'inputreport',
+    listener: (event: HIDInputReportEvent) => void,
+  ): void;
+  removeEventListener(
+    type: 'inputreport',
+    listener: (event: HIDInputReportEvent) => void,
+  ): void;
 }
 
 interface HIDInputReportEvent extends Event {
@@ -38,8 +44,14 @@ interface HIDConnectionEvent extends Event {
 interface HID {
   getDevices(): Promise<HIDDevice[]>;
   requestDevice(options: { filters: HIDDeviceFilter[] }): Promise<HIDDevice[]>;
-  addEventListener(type: 'connect' | 'disconnect', listener: (event: HIDConnectionEvent) => void): void;
-  removeEventListener(type: 'connect' | 'disconnect', listener: (event: HIDConnectionEvent) => void): void;
+  addEventListener(
+    type: 'connect' | 'disconnect',
+    listener: (event: HIDConnectionEvent) => void,
+  ): void;
+  removeEventListener(
+    type: 'connect' | 'disconnect',
+    listener: (event: HIDConnectionEvent) => void,
+  ): void;
 }
 
 interface Navigator {

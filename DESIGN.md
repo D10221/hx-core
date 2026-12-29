@@ -1,4 +1,5 @@
 ---
+
 name: "HX-CORE"
 description: "Minimal, industrial, retro-modern cockpit design system for the HX-CORE WebHID 87-key TKL keyboard configurator in Dark and Light themes."
 ---

@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-import { TKL_KEYS, TKL_ROW_STEP, TKL_TOTAL_HEIGHT, TKL_TOTAL_WIDTH } from '../data/tkl-layout.js';
+import {
+  TKL_KEYS,
+  TKL_ROW_STEP,
+  TKL_TOTAL_HEIGHT,
+  TKL_TOTAL_WIDTH,
+} from '../data/tkl-layout.js';
 import { hexColor } from '../protocol/index.js';
 import { selectDisplayFrame } from '../state/store.js';
 import { qs } from './dom.js';
@@ -79,43 +84,46 @@ export function mountKeyboardView(store, actions) {
 
   const counterEl = qs('#lcdCounter');
 
-  const unsub = store.subscribe((state) => {
-    const framesChanged = state.source.frames !== lastFramesRef;
-    const modeChanged = state.previewMode !== lastMode;
-    lastFramesRef = state.source.frames;
-    lastMode = state.previewMode;
+  const unsub = store.subscribe(
+    state => {
+      const framesChanged = state.source.frames !== lastFramesRef;
+      const modeChanged = state.previewMode !== lastMode;
+      lastFramesRef = state.source.frames;
+      lastMode = state.previewMode;
 
-    if (framesChanged || modeChanged) {
-      animIndex = 0;
-      stopAnim();
-    }
+      if (framesChanged || modeChanged) {
+        animIndex = 0;
+        stopAnim();
+      }
 
-    paint(selectDisplayFrame(state, animIndex));
+      paint(selectDisplayFrame(state, animIndex));
 
-    const shouldAnimate =
-      state.previewMode === 'source' &&
-      state.source.frames.length > 1 &&
-      !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const shouldAnimate =
+        state.previewMode === 'source' &&
+        state.source.frames.length > 1 &&
+        !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    if (shouldAnimate && timer === null) {
-      timer = window.setInterval(() => {
-        const cur = store.getState();
-        if (cur.previewMode !== 'source' || cur.source.frames.length <= 1) {
-          stopAnim();
-          return;
-        }
-        animIndex = (animIndex + 1) % cur.source.frames.length;
-        paint(cur.source.frames[animIndex]);
-        if (!cur.hoverText && cur.busy === null) {
-          const idxText = String(animIndex + 1).padStart(2, '0');
-          const totalText = String(cur.source.frames.length).padStart(2, '0');
-          counterEl.textContent = `FRAME ${idxText} / ${totalText}`;
-        }
-      }, 70);
-    } else if (!shouldAnimate && timer !== null) {
-      stopAnim();
-    }
-  }, { immediate: true });
+      if (shouldAnimate && timer === null) {
+        timer = window.setInterval(() => {
+          const cur = store.getState();
+          if (cur.previewMode !== 'source' || cur.source.frames.length <= 1) {
+            stopAnim();
+            return;
+          }
+          animIndex = (animIndex + 1) % cur.source.frames.length;
+          paint(cur.source.frames[animIndex]);
+          if (!cur.hoverText && cur.busy === null) {
+            const idxText = String(animIndex + 1).padStart(2, '0');
+            const totalText = String(cur.source.frames.length).padStart(2, '0');
+            counterEl.textContent = `FRAME ${idxText} / ${totalText}`;
+          }
+        }, 70);
+      } else if (!shouldAnimate && timer !== null) {
+        stopAnim();
+      }
+    },
+    { immediate: true },
+  );
 
   return () => {
     stopAnim();

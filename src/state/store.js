@@ -54,7 +54,9 @@ export function createInitialState({
       dirty: false,
     },
     lcd: {
-      message: hidSupported ? 'OFFLINE · CONNECT TO READ PROFILES' : 'USE CHROME OR EDGE OVER LOCALHOST OR HTTPS',
+      message: hidSupported
+        ? 'OFFLINE · CONNECT TO READ PROFILES'
+        : 'USE CHROME OR EDGE OVER LOCALHOST OR HTTPS',
       counter: '87 KEYS',
       tone: hidSupported ? 'normal' : 'error',
       progress: null,

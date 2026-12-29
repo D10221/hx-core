@@ -24,7 +24,10 @@ import {
   STORE_CHUNKS,
 } from '../../src/protocol/index.js';
 
-export function reply(command, { index = 0, chunk = 0, length = 0, payload = [] } = {}) {
+export function reply(
+  command,
+  { index = 0, chunk = 0, length = 0, payload = [] } = {},
+) {
   const rep = new Uint8Array(64);
   rep[0] = command;
   rep[1] = index;
@@ -61,7 +64,8 @@ export class FakeHIDDevice {
   }
 
   _emit(type, event) {
-    for (const callback of [...(this.listeners.get(type) || [])]) callback(event);
+    for (const callback of [...(this.listeners.get(type) || [])])
+      callback(event);
   }
 
   _input(rep) {
@@ -87,7 +91,7 @@ export class FakeHIDDevice {
 /** Stateful mock of the Alloy Origins Core vendor interface. */
 export class MockKeyboard extends FakeHIDDevice {
   constructor() {
-    super((pkt) => this.handle(pkt));
+    super(pkt => this.handle(pkt));
     this.name = 'HyperX Alloy Origins Core';
     this.fwMajor = 0x21;
     this.fwMinor = 0x09;
@@ -105,7 +109,8 @@ export class MockKeyboard extends FakeHIDDevice {
       3: new Uint8Array(23),
     };
     this.store = new Uint8Array(STORE_CHUNKS * CHUNK);
-    for (let i = 0; i < this.store.length; i++) this.store[i] = (i * 7) % 200 + 1;
+    for (let i = 0; i < this.store.length; i++)
+      this.store[i] = ((i * 7) % 200) + 1;
     this.liveChunks = new Map();
     this.animBracket = [];
     this.animFrames = [];
@@ -116,7 +121,13 @@ export class MockKeyboard extends FakeHIDDevice {
   handle(pkt) {
     const [command, index, chunk, length] = pkt;
     const payload = pkt.slice(4, 4 + length);
-    this.commands.push({ command, index, chunk, length, payload: pkt.slice(4) });
+    this.commands.push({
+      command,
+      index,
+      chunk,
+      length,
+      payload: pkt.slice(4),
+    });
 
     switch (command) {
       case CMD_INFO: {
@@ -134,16 +145,20 @@ export class MockKeyboard extends FakeHIDDevice {
         this.profile = payload[0];
         return [reply(CMD_SET_PROFILE, { length: 2, payload: [0xec, 0xac] })];
       case CMD_GET_BRIGHT:
-        return [reply(CMD_GET_BRIGHT, { length: 1, payload: [this.brightness] })];
+        return [
+          reply(CMD_GET_BRIGHT, { length: 1, payload: [this.brightness] }),
+        ];
       case CMD_SET_BRIGHT:
         this.brightness = payload[0];
         return [reply(CMD_SET_BRIGHT, { length: 2, payload: [0xec, 0xac] })];
       case CMD_READ_CONFIG:
-        return [reply(CMD_READ_CONFIG, {
-          index,
-          length: 0x17,
-          payload: this.configs[index],
-        })];
+        return [
+          reply(CMD_READ_CONFIG, {
+            index,
+            length: 0x17,
+            payload: this.configs[index],
+          }),
+        ];
       case CMD_WRITE_CONFIG:
         this.configs[index] = payload.slice();
         return [];
@@ -151,17 +166,22 @@ export class MockKeyboard extends FakeHIDDevice {
         const profile = index >> 4;
         const part = index & 0x0f;
         const size = Math.min(CHUNK, BUFLEN - part * CHUNK);
-        const data = this.banks[profile].slice(part * CHUNK, part * CHUNK + size);
+        const data = this.banks[profile].slice(
+          part * CHUNK,
+          part * CHUNK + size,
+        );
         return [reply(CMD_READ_COLOR, { index, length: 0, payload: data })];
       }
       case CMD_READ_STORE: {
         const start = (chunk - 1) * CHUNK;
-        return [reply(CMD_READ_STORE, {
-          index,
-          chunk,
-          length,
-          payload: this.store.slice(start, start + CHUNK),
-        })];
+        return [
+          reply(CMD_READ_STORE, {
+            index,
+            chunk,
+            length,
+            payload: this.store.slice(start, start + CHUNK),
+          }),
+        ];
       }
       case CMD_WRITE_STORE:
       case CMD_WRITE_FIVE:
@@ -175,7 +195,12 @@ export class MockKeyboard extends FakeHIDDevice {
         const part = index & 0x0f;
         const frame = chunk;
         const size = Math.min(CHUNK, BUFLEN - part * CHUNK);
-        this.animFrames.push({ profile, part, frame, data: payload.slice(0, size) });
+        this.animFrames.push({
+          profile,
+          part,
+          frame,
+          data: payload.slice(0, size),
+        });
         return [];
       }
       case CMD_STREAM:
@@ -199,7 +224,9 @@ export class MockKeyboard extends FakeHIDDevice {
         return [reply(CMD_COMMIT, { index, length: 2, payload: [0xec, 0xac] })];
       }
       default:
-        return [reply(command, { index, chunk, length: 2, payload: [0xec, 0x00] })];
+        return [
+          reply(command, { index, chunk, length: 2, payload: [0xec, 0x00] }),
+        ];
     }
   }
 }

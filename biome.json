@@ -1,31 +1,31 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
-	"files": {
-		"includes": ["**", "!dist", "!.claude", "!bin", "!temp"]
-	},
-	"formatter": {
-		"useEditorconfig": true
-	},
-	"javascript": {
-		"formatter": {
-			"quoteStyle": "single",
-			"arrowParentheses": "asNeeded"
-		},
-		"jsxRuntime": "reactClassic"
-	},
-	"linter": {
-		"rules": {
-			"preset": "recommended",
-			"complexity": {
-				"useLiteralKeys": "off"
-			},
-			"style": {
-				"noNonNullAssertion": "off",
-				"useFilenamingConvention": {
-					"level": "error",
-					"options": { "filenameCases": ["kebab-case"] }
-				}
-			}
-		}
-	}
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "files": {
+    "includes": ["**", "!dist", "!.claude", "!bin", "!temp"]
+  },
+  "formatter": {
+    "useEditorconfig": true
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "arrowParentheses": "asNeeded"
+    },
+    "jsxRuntime": "reactClassic"
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "useLiteralKeys": "off"
+      },
+      "style": {
+        "noNonNullAssertion": "off",
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": { "filenameCases": ["kebab-case"] }
+        }
+      }
+    }
+  }
 }

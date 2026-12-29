@@ -1,22 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 import {
-  Keyboard,
   generatePattern,
   hex,
   hexColor,
   histogram,
+  Keyboard,
   parseColor,
   uniformColors,
   unpack,
 } from '../protocol/index.js';
 import { formatProfileCode } from '../state/store.js';
-import {
-  checkHidSupport,
-  getAuthorizedKeyboard,
-  isSupportedDevice,
-  requestKeyboardDevice,
-} from './hid.js';
 import {
   isAbortError,
   listFolderJsonFiles,
@@ -27,6 +21,12 @@ import {
   saveJsonAs,
   writeJsonToHandle,
 } from './files.js';
+import {
+  checkHidSupport,
+  getAuthorizedKeyboard,
+  isSupportedDevice,
+  requestKeyboardDevice,
+} from './hid.js';
 import { logger } from './logger.js';
 
 const THEME_KEY = 'hx-core-theme';
@@ -42,7 +42,10 @@ export function loadInitialTheme() {
   } catch {
     // ignore storage errors
   }
-  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-color-scheme: light)').matches
+  ) {
     return 'light';
   }
   return 'dark';
@@ -124,7 +127,9 @@ export function createController(store) {
       if (s.source.error) {
         setLcd('SOURCE ERROR — SEE CONSOLE', '00 KEYS', 'error', null);
       } else {
-        const label = s.source.fileName ? `READY · ${s.source.fileName.toUpperCase()}` : 'READY · SOURCE PREVIEW';
+        const label = s.source.fileName
+          ? `READY · ${s.source.fileName.toUpperCase()}`
+          : 'READY · SOURCE PREVIEW';
         setLcd(label, defaultCounter(), 'accent', null);
       }
     } else {
@@ -169,7 +174,8 @@ export function createController(store) {
     const active = await kb.getActiveProfile();
     const brightness = await kb.getBrightness();
     /** @type {import('../types/domain.js').ProfileId} */
-    const activeProfile = active === 1 || active === 2 || active === 3 ? active : 1;
+    const activeProfile =
+      active === 1 || active === 2 || active === 3 ? active : 1;
     let reactive = store.getState().keypressReactive;
     try {
       const cfg = await kb.readConfig(store.getState().selectedProfile);
@@ -196,7 +202,7 @@ export function createController(store) {
     if (!kb) return;
     const colors = unpack(await kb.readProfile(profile));
     logger.info(`Profile ${profile} bank:`, histogram(colors));
-    store.setState((prev) => ({
+    store.setState(prev => ({
       profiles: { ...prev.profiles, [profile]: colors },
     }));
   }
@@ -234,7 +240,8 @@ export function createController(store) {
         await readSingleBank(p);
         setLcd('READING PROFILES…', `0${p} / 03`, 'accent', p / 3);
       }
-      const active = store.getState().activeProfile ?? store.getState().selectedProfile;
+      const active =
+        store.getState().activeProfile ?? store.getState().selectedProfile;
       store.setState({ selectedProfile: active });
       syncIdleLcd();
     } catch (err) {
@@ -269,11 +276,15 @@ export function createController(store) {
 
   function rebuildPatternSource() {
     const seq = ++sourceSeq;
-    const { patternName, patternColor, patternFrames } = store.getState().source;
+    const { patternName, patternColor, patternFrames } =
+      store.getState().source;
     try {
-      const frames = generatePattern(`${patternName}:${patternColor.replace(/^#/, '')}`, patternFrames);
+      const frames = generatePattern(
+        `${patternName}:${patternColor.replace(/^#/, '')}`,
+        patternFrames,
+      );
       if (seq !== sourceSeq) return;
-      store.setState((prev) => ({
+      store.setState(prev => ({
         source: {
           ...prev.source,
           kind: 'pattern',
@@ -288,8 +299,14 @@ export function createController(store) {
       if (seq !== sourceSeq) return;
       const msg = err instanceof Error ? err.message : String(err);
       logger.error('Pattern generation error', err);
-      store.setState((prev) => ({
-        source: { ...prev.source, frames: [], keypress: null, label: '', error: msg },
+      store.setState(prev => ({
+        source: {
+          ...prev.source,
+          frames: [],
+          keypress: null,
+          label: '',
+          error: msg,
+        },
       }));
     }
   }
@@ -315,7 +332,8 @@ export function createController(store) {
       };
       if (s.source.keypress) payload.keypress = s.source.keypress;
       return {
-        suggestedName: s.files.activeFileName || s.source.fileName || `profile-${code}.json`,
+        suggestedName:
+          s.files.activeFileName || s.source.fileName || `profile-${code}.json`,
         data: payload,
       };
     }
@@ -333,13 +351,13 @@ export function createController(store) {
         return;
       }
 
-      navigator.hid?.addEventListener('disconnect', (event) => {
+      navigator.hid?.addEventListener('disconnect', event => {
         if (event.device === device) {
           logger.warn('USB disconnect event received');
           void disconnect();
         }
       });
-      navigator.hid?.addEventListener('connect', (event) => {
+      navigator.hid?.addEventListener('connect', event => {
         if (isSupportedDevice(event.device)) {
           logger.info(
             `Keyboard detected (${hex(event.device.vendorId, 4).toUpperCase()}:${hex(event.device.productId, 4).toUpperCase()})`,
@@ -395,14 +413,19 @@ export function createController(store) {
     /** @param {import('../types/domain.js').ProfileId} profile */
     selectProfile(profile) {
       store.setState({ selectedProfile: profile, hoverText: null });
-      if (kb && store.getState().connection === 'connected' && store.getState().busy === null) {
-        void kb.readConfig(profile)
-          .then((cfg) => {
+      if (
+        kb &&
+        store.getState().connection === 'connected' &&
+        store.getState().busy === null
+      ) {
+        void kb
+          .readConfig(profile)
+          .then(cfg => {
             if (store.getState().selectedProfile === profile) {
               store.setState({ keypressReactive: cfg[12] !== 0x00 });
             }
           })
-          .catch((err) => logger.debug('Config read skipped', err));
+          .catch(err => logger.debug('Config read skipped', err));
       }
       syncIdleLcd();
     },
@@ -416,7 +439,12 @@ export function createController(store) {
         /** @type {import('../types/domain.js').ProfileId} */
         const active = got === 1 || got === 2 || got === 3 ? got : profile;
         store.setState({ activeProfile: active, optionsOpen: false });
-        setLcd(`ACTIVE · PROFILE ${formatProfileCode(active)}`, '87 KEYS', 'accent', null);
+        setLcd(
+          `ACTIVE · PROFILE ${formatProfileCode(active)}`,
+          '87 KEYS',
+          'accent',
+          null,
+        );
         logger.info(`Active profile set to P0${active}`);
       });
     },
@@ -431,7 +459,12 @@ export function createController(store) {
     async commitBrightness(level) {
       const clamped = Math.max(0, Math.min(255, Math.round(level)));
       store.setState({ brightness: clamped });
-      if (!kb || store.getState().connection !== 'connected' || store.getState().busy !== null) return;
+      if (
+        !kb ||
+        store.getState().connection !== 'connected' ||
+        store.getState().busy !== null
+      )
+        return;
       try {
         await kb.setBrightness(clamped);
         const got = await kb.getBrightness();
@@ -454,7 +487,12 @@ export function createController(store) {
       store.setState({ deckTab: tab });
       if (tab === 'live') {
         const s = store.getState();
-        setLcd('LIVE MODE · TEMPORARY STREAM', `${s.live.seconds.toFixed(1).padStart(4, '0')} S`, 'normal', null);
+        setLcd(
+          'LIVE MODE · TEMPORARY STREAM',
+          `${s.live.seconds.toFixed(1).padStart(4, '0')} S`,
+          'normal',
+          null,
+        );
       } else {
         syncIdleLcd();
       }
@@ -496,7 +534,7 @@ export function createController(store) {
 
     /** @param {Partial<import('../types/domain.js').SourceState>} patch */
     updatePattern(patch) {
-      store.setState((prev) => ({
+      store.setState(prev => ({
         source: { ...prev.source, ...patch, kind: 'pattern' },
         previewMode: 'source',
         files: { ...prev.files, dirty: true },
@@ -507,7 +545,7 @@ export function createController(store) {
 
     /** @param {Partial<import('../types/domain.js').UploadOptionsState>} patch */
     updateUploadOptions(patch) {
-      store.setState((prev) => ({
+      store.setState(prev => ({
         uploadOptions: { ...prev.uploadOptions, ...patch },
       }));
     },
@@ -524,18 +562,19 @@ export function createController(store) {
 
     /** @param {Partial<import('../types/domain.js').LiveState>} patch */
     updateLive(patch) {
-      store.setState((prev) => {
+      store.setState(prev => {
         const nextLive = { ...prev.live, ...patch };
         return {
           live: nextLive,
-          lcd: prev.deckTab === 'live' && !nextLive.running
-            ? {
-                message: 'LIVE MODE · TEMPORARY STREAM',
-                counter: `${nextLive.seconds.toFixed(1).padStart(4, '0')} S`,
-                tone: 'normal',
-                progress: null,
-              }
-            : prev.lcd,
+          lcd:
+            prev.deckTab === 'live' && !nextLive.running
+              ? {
+                  message: 'LIVE MODE · TEMPORARY STREAM',
+                  counter: `${nextLive.seconds.toFixed(1).padStart(4, '0')} S`,
+                  tone: 'normal',
+                  progress: null,
+                }
+              : prev.lcd,
         };
       });
     },
@@ -557,7 +596,7 @@ export function createController(store) {
         const folderHandle = await pickFolder();
         if (!folderHandle) return;
         const entries = await listFolderJsonFiles(folderHandle);
-        store.setState((prev) => ({
+        store.setState(prev => ({
           files: {
             ...prev.files,
             folderHandle,
@@ -566,7 +605,9 @@ export function createController(store) {
           },
           filesDrawerOpen: true,
         }));
-        logger.info(`Linked folder "${folderHandle.name}" (${entries.length} JSON files)`);
+        logger.info(
+          `Linked folder "${folderHandle.name}" (${entries.length} JSON files)`,
+        );
       } catch (err) {
         if (isAbortError(err)) return;
         logger.error('Open folder failed', err);
@@ -580,7 +621,7 @@ export function createController(store) {
       try {
         const parsed = await loadPresetFromHandle(handle);
         if (seq !== sourceSeq) return;
-        store.setState((prev) => ({
+        store.setState(prev => ({
           source: {
             ...prev.source,
             kind: 'file',
@@ -599,7 +640,9 @@ export function createController(store) {
           },
           filesDrawerOpen: false,
         }));
-        logger.info(`Loaded "${handle.name}" (${parsed.frames.length} frame(s)${parsed.keypress ? ', with keypress layer' : ''})`);
+        logger.info(
+          `Loaded "${handle.name}" (${parsed.frames.length} frame(s)${parsed.keypress ? ', with keypress layer' : ''})`,
+        );
         syncIdleLcd();
       } catch (err) {
         if (seq !== sourceSeq) return;
@@ -617,10 +660,15 @@ export function createController(store) {
       try {
         const { data } = buildSavePayload();
         await writeJsonToHandle(handle, data);
-        store.setState((prev) => ({
+        store.setState(prev => ({
           files: { ...prev.files, dirty: false },
         }));
-        setLcd(`SAVED · ${handle.name.toUpperCase()}`, defaultCounter(), 'accent', null);
+        setLcd(
+          `SAVED · ${handle.name.toUpperCase()}`,
+          defaultCounter(),
+          'accent',
+          null,
+        );
         logger.info(`Saved "${handle.name}"`);
       } catch (err) {
         if (isAbortError(err)) return;
@@ -634,8 +682,10 @@ export function createController(store) {
         const { suggestedName, data } = buildSavePayload();
         const handle = await saveJsonAs(suggestedName, data);
         const dir = store.getState().files.folderHandle;
-        const entries = dir ? await listFolderJsonFiles(dir) : store.getState().files.entries;
-        store.setState((prev) => ({
+        const entries = dir
+          ? await listFolderJsonFiles(dir)
+          : store.getState().files.entries;
+        store.setState(prev => ({
           files: {
             ...prev.files,
             activeFileHandle: handle,
@@ -644,7 +694,12 @@ export function createController(store) {
             dirty: false,
           },
         }));
-        setLcd(`SAVED · ${handle.name.toUpperCase()}`, defaultCounter(), 'accent', null);
+        setLcd(
+          `SAVED · ${handle.name.toUpperCase()}`,
+          defaultCounter(),
+          'accent',
+          null,
+        );
         logger.info(`Saved as "${handle.name}"`);
       } catch (err) {
         if (isAbortError(err)) return;
@@ -665,16 +720,23 @@ export function createController(store) {
           setLcd(`WRITING P${code} KEY-PRESS…`, '87 KEYS', 'accent', 0.5);
           const result = await kb.saveProfile(profile, colors);
           const readColors = unpack(result.got);
-          store.setState((prev) => ({
+          store.setState(prev => ({
             profiles: { ...prev.profiles, [profile]: readColors },
             previewMode: 'keyboard',
           }));
           if (!result.exact) {
-            logger.warn(`Key-press bank mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`);
+            logger.warn(
+              `Key-press bank mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`,
+            );
             setLcd('MISMATCH — SEE CONSOLE', '87 KEYS', 'error', null);
           } else {
             logger.info(`Applied key-press file "${fileName}" to P${code}`);
-            setLcd(`SAVED · ${fileName.toUpperCase()}`, '87 KEYS', 'accent', null);
+            setLcd(
+              `SAVED · ${fileName.toUpperCase()}`,
+              '87 KEYS',
+              'accent',
+              null,
+            );
           }
         });
       } catch (err) {
@@ -725,16 +787,23 @@ export function createController(store) {
         const peak = await kb.uploadAnimation(profile, frames, {
           delayMs,
           reactive,
-          onProgress: (p) => {
+          onProgress: p => {
             if (p.phase === 'store') {
               setLcd(`UPLOADING TO P${code}…`, `00 / ${total}`, 'accent', 0.1);
             } else {
               const cur = String(p.frame).padStart(2, '0');
-              setLcd(`UPLOADING TO P${code}…`, `${cur} / ${total}`, 'accent', p.frame / p.frames);
+              setLcd(
+                `UPLOADING TO P${code}…`,
+                `${cur} / ${total}`,
+                'accent',
+                p.frame / p.frames,
+              );
             }
           },
         });
-        logger.info(`Uploaded ${frames.length} frame(s) to P${code}, peak ${hexColor(peak)}`);
+        logger.info(
+          `Uploaded ${frames.length} frame(s) to P${code}, peak ${hexColor(peak)}`,
+        );
 
         /** @type {import('../types/domain.js').Frame | null} */
         let kpColors = null;
@@ -745,16 +814,25 @@ export function createController(store) {
         }
 
         if (kpColors) {
-          setLcd(`WRITING P${code} KEY-PRESS…`, `${total} / ${total}`, 'accent', 1);
+          setLcd(
+            `WRITING P${code} KEY-PRESS…`,
+            `${total} / ${total}`,
+            'accent',
+            1,
+          );
           const result = await kb.saveProfile(profile, kpColors);
           const gotColors = unpack(result.got);
-          store.setState((prev) => ({
+          store.setState(prev => ({
             profiles: { ...prev.profiles, [profile]: gotColors },
           }));
           if (!result.exact) {
-            logger.warn(`Key-press mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`);
+            logger.warn(
+              `Key-press mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`,
+            );
           } else {
-            logger.info(`Key-press layer updated on P${code} (exact read-back)`);
+            logger.info(
+              `Key-press layer updated on P${code} (exact read-back)`,
+            );
           }
         } else {
           logger.info(`Key-press layer left unchanged on P${code}`);
@@ -767,7 +845,12 @@ export function createController(store) {
 
         await kb.setActiveProfile(profile);
         store.setState({ activeProfile: profile, keypressReactive: reactive });
-        setLcd(`SAVED TO P${code}`, `FRAME ${total} / ${total}`, 'accent', null);
+        setLcd(
+          `SAVED TO P${code}`,
+          `FRAME ${total} / ${total}`,
+          'accent',
+          null,
+        );
       });
     },
 
@@ -789,19 +872,23 @@ export function createController(store) {
         setLcd(`WRITING P${code} KEY-PRESS…`, '87 KEYS', 'accent', 0.4);
         const result = await kb.saveProfile(profile, uniformColors(rgb));
         const gotColors = unpack(result.got);
-        store.setState((prev) => ({
+        store.setState(prev => ({
           profiles: { ...prev.profiles, [profile]: gotColors },
           previewMode: 'keyboard',
         }));
         if (!result.exact) {
-          logger.warn(`Key-press mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`);
+          logger.warn(
+            `Key-press mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`,
+          );
           setLcd('MISMATCH — SEE CONSOLE', '87 KEYS', 'error', null);
           return;
         }
         await kb.reactive(profile, s.keypressReactive);
         await kb.setActiveProfile(profile);
         store.setState({ activeProfile: profile });
-        logger.info(`P${code} key-press set to ${hexColor(rgb)}, reactive ${s.keypressReactive ? 'on' : 'off'}`);
+        logger.info(
+          `P${code} key-press set to ${hexColor(rgb)}, reactive ${s.keypressReactive ? 'on' : 'off'}`,
+        );
         setLcd(`SAVED · P${code} KEY-PRESS`, '87 KEYS', 'accent', null);
       });
     },
@@ -834,20 +921,35 @@ export function createController(store) {
         if (!liveAbort) return;
         const left = Math.max(0, seconds - (Date.now() - started) / 1000);
         const progress = Math.min(1, (Date.now() - started) / (seconds * 1000));
-        store.setState((prev) => ({
+        store.setState(prev => ({
           live: { ...prev.live, remaining: left },
         }));
-        setLcd('STREAMING · TEMPORARY', `${left.toFixed(1).padStart(4, '0')} S`, 'accent', progress);
+        setLcd(
+          'STREAMING · TEMPORARY',
+          `${left.toFixed(1).padStart(4, '0')} S`,
+          'accent',
+          progress,
+        );
       }, 100);
 
       try {
         await kb.live(rgb, seconds, { signal: controller.signal });
         if (controller.signal.aborted) {
           logger.info('Live stream stopped');
-          setLcd('LIVE STREAM STOPPED', `${seconds.toFixed(1).padStart(4, '0')} S`, 'normal', null);
+          setLcd(
+            'LIVE STREAM STOPPED',
+            `${seconds.toFixed(1).padStart(4, '0')} S`,
+            'normal',
+            null,
+          );
         } else {
           logger.info(`Live stream finished (${hexColor(rgb)}, ${seconds}s)`);
-          setLcd('LIVE FINISHED · REVERTED', `${seconds.toFixed(1).padStart(4, '0')} S`, 'accent', null);
+          setLcd(
+            'LIVE FINISHED · REVERTED',
+            `${seconds.toFixed(1).padStart(4, '0')} S`,
+            'accent',
+            null,
+          );
         }
       } catch (err) {
         logger.error('Live stream failed', err);
@@ -855,7 +957,7 @@ export function createController(store) {
       } finally {
         clearInterval(timer);
         liveAbort = null;
-        store.setState((prev) => ({
+        store.setState(prev => ({
           busy: null,
           live: { ...prev.live, running: false, remaining: seconds },
         }));
@@ -865,7 +967,12 @@ export function createController(store) {
     stopLive() {
       if (liveAbort) {
         liveAbort.abort();
-        setLcd('STOPPING STREAM…', store.getState().lcd.counter, 'normal', null);
+        setLcd(
+          'STOPPING STREAM…',
+          store.getState().lcd.counter,
+          'normal',
+          null,
+        );
       }
     },
   };

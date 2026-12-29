@@ -44,10 +44,10 @@
     <div class="band-stage-bar">
       <div class="stage-left">
         <span class="micro-label">MODE</span>
-        <div class="segmented" role="group" aria-label="Preview mode">
+        <fieldset class="segmented" aria-label="Preview mode">
           <button id="modeKeyboardBtn" type="button" data-preview-mode="keyboard" aria-pressed="true">KEYBOARD</button>
           <button id="modeSourceBtn" type="button" data-preview-mode="source" aria-pressed="false">SOURCE</button>
-        </div>
+        </fieldset>
       </div>
 
       <div class="stage-right">
@@ -88,10 +88,10 @@
         <div class="deck-body">
           <!-- UPLOAD panel -->
           <div id="panel-upload" class="deck-panel" role="tabpanel" aria-labelledby="tab-upload">
-            <div class="segmented" role="group" aria-label="Upload source type">
+            <fieldset class="segmented" aria-label="Upload source type">
               <button id="srcPatternBtn" type="button" data-source-kind="pattern" aria-pressed="true">PATTERN</button>
               <button id="srcFileBtn" type="button" data-source-kind="file" aria-pressed="false">FILE</button>
-            </div>
+            </fieldset>
 
             <div id="patternControls" class="field-inline">
               <select id="patternName" class="select-box" aria-label="Pattern type">
@@ -124,10 +124,10 @@
 
             <div class="field-inline">
               <span class="quiet-note">REACTIVE</span>
-              <div class="segmented" role="group" aria-label="Reactive fade on keypress">
+              <fieldset class="segmented" aria-label="Reactive fade on keypress">
                 <button id="reactiveOnBtn" type="button" data-reactive="on" aria-pressed="true">ON</button>
                 <button id="reactiveOffBtn" type="button" data-reactive="off" aria-pressed="false">OFF</button>
-              </div>
+              </fieldset>
             </div>
 
             <button id="loadKeypressFileBtn" class="btn" type="button">LOAD FILE</button>
@@ -190,19 +190,19 @@
     <div id="optionsPopover" class="options-popover hidden" role="dialog" aria-label="Options">
       <div class="popover-row">
         <span class="popover-label">KEY-PRESS LAYER</span>
-        <div class="segmented" role="group" aria-label="Key-press write mode on upload">
+        <fieldset class="segmented" aria-label="Key-press write mode on upload">
           <button type="button" data-kp-mode="match" aria-pressed="true">MATCH</button>
           <button type="button" data-kp-mode="clear" aria-pressed="false">CLEAR</button>
           <button type="button" data-kp-mode="keep" aria-pressed="false">KEEP</button>
-        </div>
+        </fieldset>
       </div>
 
       <div class="popover-row">
         <span class="popover-label">REACTIVE FADE</span>
-        <div class="segmented" role="group" aria-label="Reactive fade on upload">
+        <fieldset class="segmented" aria-label="Reactive fade on upload">
           <button type="button" data-upload-reactive="on" aria-pressed="true">ON</button>
           <button type="button" data-upload-reactive="off" aria-pressed="false">OFF</button>
-        </div>
+        </fieldset>
       </div>
 
       <div class="popover-row">

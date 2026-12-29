@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 identityapproved
 
-import { NLEDS } from './constants.js';
 import { ProtocolError } from './codec.js';
 import { normalizeColors, parseColor, uniformColors } from './color.js';
+import { NLEDS } from './constants.js';
 
 /**
  * Parse a single frame object (`{ all }`, `{ colors }`) or color array.
@@ -18,7 +18,9 @@ export function parseFrameColors(frame) {
     throw new ProtocolError('frame object must have "all" or "colors"');
   }
   if (Array.isArray(frame)) return normalizeColors(frame);
-  throw new ProtocolError('frame must be an array or an object with "all"/"colors"');
+  throw new ProtocolError(
+    'frame must be an array or an object with "all"/"colors"',
+  );
 }
 
 /**
@@ -81,8 +83,15 @@ export function parsePreset(data) {
  * @returns {import('../types/domain.js').Frame}
  */
 export function parseKeypressFile(data) {
-  if (data && typeof data === 'object' && !Array.isArray(data) && 'keypress' in data) {
-    return parseFrameColors(/** @type {Record<string, unknown>} */ (data).keypress);
+  if (
+    data &&
+    typeof data === 'object' &&
+    !Array.isArray(data) &&
+    'keypress' in data
+  ) {
+    return parseFrameColors(
+      /** @type {Record<string, unknown>} */ (data).keypress,
+    );
   }
   return parseFrameColors(data);
 }

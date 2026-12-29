@@ -38,35 +38,55 @@ export function mountTopbar(store, actions) {
     void actions.toggleConnection();
   });
 
-  return store.subscribe((state) => {
-    document.documentElement.dataset.theme = state.theme;
-    setText(themeBtn, state.theme === 'dark' ? 'LIGHT' : 'DARK');
+  return store.subscribe(
+    state => {
+      document.documentElement.dataset.theme = state.theme;
+      setText(themeBtn, state.theme === 'dark' ? 'LIGHT' : 'DARK');
 
-    const badgeText =
-      state.connection === 'connected' ? 'CONNECTED'
-        : state.connection === 'connecting' ? 'CONNECTING'
-          : state.connection === 'unsupported' ? 'UNSUPPORTED'
-            : 'OFFLINE';
-    connBadge.setAttribute('data-state', state.connection);
-    setText(connBadge, badgeText);
+      const badgeText =
+        state.connection === 'connected'
+          ? 'CONNECTED'
+          : state.connection === 'connecting'
+            ? 'CONNECTING'
+            : state.connection === 'unsupported'
+              ? 'UNSUPPORTED'
+              : 'OFFLINE';
+      connBadge.setAttribute('data-state', state.connection);
+      setText(connBadge, badgeText);
 
-    for (const btn of profileBtns) {
-      const id = Number(btn.dataset.profile);
-      btn.setAttribute('aria-pressed', state.selectedProfile === id ? 'true' : 'false');
-      btn.setAttribute('data-hardware-active', state.activeProfile === id ? 'true' : 'false');
-    }
+      for (const btn of profileBtns) {
+        const id = Number(btn.dataset.profile);
+        btn.setAttribute(
+          'aria-pressed',
+          state.selectedProfile === id ? 'true' : 'false',
+        );
+        btn.setAttribute(
+          'data-hardware-active',
+          state.activeProfile === id ? 'true' : 'false',
+        );
+      }
 
-    const connected = state.connection === 'connected';
-    const busy = state.busy !== null;
-    brightControl.classList.toggle('is-disabled', !connected);
-    setDisabled(brightRange, !connected || busy);
-    if (document.activeElement !== brightRange) {
-      brightRange.value = String(state.brightness);
-    }
-    setText(brightLabel, `BRIGHT ${formatBrightnessPercent(state.brightness)}`);
+      const connected = state.connection === 'connected';
+      const busy = state.busy !== null;
+      brightControl.classList.toggle('is-disabled', !connected);
+      setDisabled(brightRange, !connected || busy);
+      if (document.activeElement !== brightRange) {
+        brightRange.value = String(state.brightness);
+      }
+      setText(
+        brightLabel,
+        `BRIGHT ${formatBrightnessPercent(state.brightness)}`,
+      );
 
-    setDisabled(connectBtn, busy || state.connection === 'unsupported' || state.connection === 'connecting');
-    setText(connectBtn, connected ? 'DISCONNECT' : 'CONNECT');
-    connectBtn.classList.toggle('btn-accent', !connected);
-  }, { immediate: true });
+      setDisabled(
+        connectBtn,
+        busy ||
+          state.connection === 'unsupported' ||
+          state.connection === 'connecting',
+      );
+      setText(connectBtn, connected ? 'DISCONNECT' : 'CONNECT');
+      connectBtn.classList.toggle('btn-accent', !connected);
+    },
+    { immediate: true },
+  );
 }

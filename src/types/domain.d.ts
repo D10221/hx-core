@@ -52,7 +52,8 @@ export type SourceKind = 'pattern' | 'file';
 export type PatternName = 'solid' | 'breathe' | 'gradient';
 export type KeypressMode = 'match' | 'clear' | 'keep';
 export type Theme = 'dark' | 'light';
-export type ConnectionStatus = 'offline' | 'connecting' | 'connected' | 'unsupported';
+export type ConnectionStatus =
+  'offline' | 'connecting' | 'connected' | 'unsupported';
 export type LcdTone = 'normal' | 'accent' | 'error';
 
 export interface SourceState {
@@ -130,6 +131,12 @@ export interface HidTransport {
   open(): Promise<void>;
   close(): Promise<void>;
   sendReport(reportId: number, data: BufferSource): Promise<void>;
-  addEventListener(type: 'inputreport', listener: (event: HIDInputReportEvent) => void): void;
-  removeEventListener(type: 'inputreport', listener: (event: HIDInputReportEvent) => void): void;
+  addEventListener(
+    type: 'inputreport',
+    listener: (event: HIDInputReportEvent) => void,
+  ): void;
+  removeEventListener(
+    type: 'inputreport',
+    listener: (event: HIDInputReportEvent) => void,
+  ): void;
 }

@@ -2,6 +2,16 @@
 // Copyright (C) 2026 identityapproved
 
 import {
+  bytesEqual,
+  expectOk,
+  ProtocolError,
+  pack,
+  sleep,
+  status,
+  toBytes,
+} from './codec.js';
+import { brightest, hex, uniformColors } from './color.js';
+import {
   ANIM_BEGIN,
   ANIM_END,
   BUFLEN,
@@ -30,16 +40,6 @@ import {
   REPORT_SIZE,
   STORE_CHUNKS,
 } from './constants.js';
-import {
-  ProtocolError,
-  bytesEqual,
-  expectOk,
-  pack,
-  sleep,
-  status,
-  toBytes,
-} from './codec.js';
-import { brightest, hex, uniformColors } from './color.js';
 
 /**
  * Decode ASCII bytes (non-ASCII bytes become `?`).
@@ -71,7 +71,7 @@ export class Keyboard {
     this._waiters = [];
     this._open = false;
     /** @param {HIDInputReportEvent} event */
-    this._onInput = (event) => this._handleInput(event);
+    this._onInput = event => this._handleInput(event);
   }
 
   get opened() {
@@ -106,7 +106,11 @@ export class Keyboard {
   _handleInput(event) {
     const data = event?.data;
     if (data == null) return;
-    const rep = new Uint8Array(data.buffer, data.byteOffset, data.byteLength).slice();
+    const rep = new Uint8Array(
+      data.buffer,
+      data.byteOffset,
+      data.byteLength,
+    ).slice();
     this._push(rep);
   }
 
@@ -134,10 +138,10 @@ export class Keyboard {
     if (this._queue.length) {
       return Promise.resolve(this._queue.shift() ?? null);
     }
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       let settled = false;
       /** @param {Uint8Array | null} value */
-      const finish = (value) => {
+      const finish = value => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
@@ -158,7 +162,10 @@ export class Keyboard {
    * @param {number} command
    * @param {{ index?: number, chunk?: number, length?: number, payload?: Uint8Array | ArrayBufferView | ArrayLike<number> | null }} [opts]
    */
-  async send(command, { index = 0, chunk = 0, length = 0, payload = null } = {}) {
+  async send(
+    command,
+    { index = 0, chunk = 0, length = 0, payload = null } = {},
+  ) {
     const body = toBytes(payload);
     if (body.length > REPORT_SIZE - 4) {
       throw new ProtocolError(`payload too long: ${body.length} bytes`);
@@ -172,7 +179,9 @@ export class Keyboard {
     try {
       await this.device.sendReport(0, pkt);
     } catch (err) {
-      throw new ProtocolError(`USB write failed: ${err instanceof Error ? err.message : String(err)}`);
+      throw new ProtocolError(
+        `USB write failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
   }
 
@@ -218,7 +227,10 @@ export class Keyboard {
 
   /** @returns {Promise<number>} */
   async getActiveProfile() {
-    const rep = expectOk(await this.request(CMD_GET_PROFILE), 'get active profile');
+    const rep = expectOk(
+      await this.request(CMD_GET_PROFILE),
+      'get active profile',
+    );
     if (!rep) throw new ProtocolError('get active profile: silent');
     return rep[4];
   }
@@ -226,7 +238,10 @@ export class Keyboard {
   /** @param {number} profile */
   async setActiveProfile(profile) {
     expectOk(
-      await this.request(CMD_SET_PROFILE, { length: 1, payload: Uint8Array.of(profile & 0xff) }),
+      await this.request(CMD_SET_PROFILE, {
+        length: 1,
+        payload: Uint8Array.of(profile & 0xff),
+      }),
       'select profile',
     );
   }
@@ -254,7 +269,10 @@ export class Keyboard {
    * @returns {Promise<Uint8Array>}
    */
   async readConfig(profile) {
-    const rep = await this.request(CMD_READ_CONFIG, { index: profile, length: CONFIG_LEN });
+    const rep = await this.request(CMD_READ_CONFIG, {
+      index: profile,
+      length: CONFIG_LEN,
+    });
     const st = status(rep);
     if (st !== null) throw new ProtocolError(`read config ${profile}: ${st}`);
     if (!rep) throw new ProtocolError(`read config ${profile}: silent`);
@@ -267,7 +285,11 @@ export class Keyboard {
    */
   async writeConfig(profile, config) {
     const body = toBytes(config);
-    await this.send(CMD_WRITE_CONFIG, { index: profile, length: CONFIG_LEN, payload: body });
+    await this.send(CMD_WRITE_CONFIG, {
+      index: profile,
+      length: CONFIG_LEN,
+      payload: body,
+    });
   }
 
   /**
@@ -297,12 +319,19 @@ export class Keyboard {
     const buf = new Uint8Array(BUFLEN);
     for (let chunk = 0; chunk < 7; chunk++) {
       const size = Math.min(CHUNK, BUFLEN - chunk * CHUNK);
-      const rep = await this.request(CMD_READ_COLOR, { index: (profile << 4) | chunk });
+      const rep = await this.request(CMD_READ_COLOR, {
+        index: (profile << 4) | chunk,
+      });
       const st = status(rep);
       if (st !== null) {
-        throw new ProtocolError(`read profile ${profile} chunk ${chunk}: ${st}`);
+        throw new ProtocolError(
+          `read profile ${profile} chunk ${chunk}: ${st}`,
+        );
       }
-      if (!rep) throw new ProtocolError(`read profile ${profile} chunk ${chunk}: silent`);
+      if (!rep)
+        throw new ProtocolError(
+          `read profile ${profile} chunk ${chunk}: silent`,
+        );
       buf.set(rep.slice(4, 4 + size), chunk * CHUNK);
     }
     return buf;
@@ -325,7 +354,9 @@ export class Keyboard {
       try {
         await this.device.sendReport(0, pkt);
       } catch (err) {
-        throw new ProtocolError(`USB write failed: ${err instanceof Error ? err.message : String(err)}`);
+        throw new ProtocolError(
+          `USB write failed: ${err instanceof Error ? err.message : String(err)}`,
+        );
       }
       sent += size;
       chunk += 1;
@@ -366,7 +397,11 @@ export class Keyboard {
    * @param {{ delayMs?: number, reactive?: boolean, onProgress?: ((p: import('../types/domain.js').UploadProgress) => void) | null }} [options]
    * @returns {Promise<import('../types/domain.js').RGB>}
    */
-  async uploadAnimation(profile, frames, { delayMs = 0, reactive = true, onProgress = null } = {}) {
+  async uploadAnimation(
+    profile,
+    frames,
+    { delayMs = 0, reactive = true, onProgress = null } = {},
+  ) {
     const count = frames.length;
     if (count < 1 || count > 255) {
       throw new ProtocolError(`frame count ${count} out of range 1-255`);
@@ -383,19 +418,28 @@ export class Keyboard {
       const st = status(rep);
       if (st !== null) {
         throw new ProtocolError(
-          'cannot read the per-profile store; refusing to upload without writing it back unchanged'
-          + (st === 'silent' ? '' : ` (${st})`),
+          'cannot read the per-profile store; refusing to upload without writing it back unchanged' +
+            (st === 'silent' ? '' : ` (${st})`),
         );
       }
       if (!rep) {
-        throw new ProtocolError('cannot read the per-profile store; refusing to upload without writing it back unchanged');
+        throw new ProtocolError(
+          'cannot read the per-profile store; refusing to upload without writing it back unchanged',
+        );
       }
       store.set(rep.slice(4, 64), (chunk - 1) * CHUNK);
     }
     if (onProgress) onProgress({ phase: 'store', frame: 0, frames: count });
 
-    await this.send(CMD_SET_PROFILE, { length: 1, payload: Uint8Array.of(profile) });
-    await this.send(CMD_WRITE_FIVE, { index: profile, length: 5, payload: new Uint8Array(5) });
+    await this.send(CMD_SET_PROFILE, {
+      length: 1,
+      payload: Uint8Array.of(profile),
+    });
+    await this.send(CMD_WRITE_FIVE, {
+      index: profile,
+      length: 5,
+      payload: new Uint8Array(5),
+    });
     for (let chunk = 1; chunk <= STORE_CHUNKS; chunk++) {
       const start = (chunk - 1) * CHUNK;
       await this.send(CMD_WRITE_STORE, {
@@ -449,7 +493,10 @@ export class Keyboard {
     config[17] = peak[1];
     config[18] = peak[2];
     await this.writeConfig(profile, config);
-    await this.send(CMD_SET_PROFILE, { length: 1, payload: Uint8Array.of(profile) });
+    await this.send(CMD_SET_PROFILE, {
+      length: 1,
+      payload: Uint8Array.of(profile),
+    });
     return peak;
   }
 

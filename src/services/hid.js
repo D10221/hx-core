@@ -33,7 +33,9 @@ export function checkHidSupport() {
  * @returns {boolean}
  */
 export function isSupportedDevice(device) {
-  return DEVICE_IDS.some(([v, p]) => device.vendorId === v && device.productId === p);
+  return DEVICE_IDS.some(
+    ([v, p]) => device.vendorId === v && device.productId === p,
+  );
 }
 
 /**
@@ -42,7 +44,7 @@ export function isSupportedDevice(device) {
  */
 export function hasVendorCollection(device) {
   if (!device.collections || !device.collections.length) return true;
-  return device.collections.some((c) => c.usagePage === VENDOR_USAGE_PAGE);
+  return device.collections.some(c => c.usagePage === VENDOR_USAGE_PAGE);
 }
 
 /**
@@ -50,7 +52,9 @@ export function hasVendorCollection(device) {
  * @returns {HIDDevice | null}
  */
 export function findSupportedDevice(devices) {
-  return devices.find((d) => isSupportedDevice(d) && hasVendorCollection(d)) ?? null;
+  return (
+    devices.find(d => isSupportedDevice(d) && hasVendorCollection(d)) ?? null
+  );
 }
 
 /**
@@ -61,7 +65,9 @@ export async function requestKeyboardDevice() {
   if (!navigator.hid) return null;
   const devices = await navigator.hid.requestDevice({ filters: HID_FILTERS });
   if (!devices.length) return null;
-  return findSupportedDevice(devices) ?? devices.find(isSupportedDevice) ?? null;
+  return (
+    findSupportedDevice(devices) ?? devices.find(isSupportedDevice) ?? null
+  );
 }
 
 /**

@@ -91,7 +91,9 @@ export async function readJsonFromHandle(fileHandle) {
   try {
     return JSON.parse(text);
   } catch (err) {
-    throw new Error(`Invalid JSON in ${file.name}: ${err instanceof Error ? err.message : String(err)}`);
+    throw new Error(
+      `Invalid JSON in ${file.name}: ${err instanceof Error ? err.message : String(err)}`,
+    );
   }
 }
 
