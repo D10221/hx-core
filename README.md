@@ -1,4 +1,4 @@
-# HX-CORE (`hxoctkl-web`)
+# HX-CORE (`hx-core`)
 
 A minimal, zero-dependency WebHID browser controller for the **HyperX Alloy Origins Core (87-key tenkeyless)** RGB mechanical keyboard — no build step, no bundled presets, no server backend.
 

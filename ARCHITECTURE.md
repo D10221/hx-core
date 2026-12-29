@@ -1,6 +1,6 @@
 # Architecture
 
-`hxoctkl-web` is a dependency-free, browser-native ES module app for the HyperX Alloy Origins Core (87-key tenkeyless). It talks directly to the keyboard over **WebHID** and manages local `.json` files via the **File System Access API**.
+`hx-core` is a dependency-free, browser-native ES module app for the HyperX Alloy Origins Core (87-key tenkeyless). It talks directly to the keyboard over **WebHID** and manages local `.json` files via the **File System Access API**.
 
 See [`DESIGN.md`](DESIGN.md) for the visual system and [`AGENTS.md`](AGENTS.md) for project invariants.
 

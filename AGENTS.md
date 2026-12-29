@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rules and invariants for coding agents working in `hxoctkl-web`.
+Rules and invariants for coding agents working in `hx-core`.
 
 For system structure and data flow, read [`ARCHITECTURE.md`](ARCHITECTURE.md).
 For visual tokens, layout rules, and copy conventions, read [`DESIGN.md`](DESIGN.md).
