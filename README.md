@@ -55,9 +55,9 @@ test/
   protocol.test.mjs     TKL geometry, GRB pack/unpack, colors, patterns, parsers
   keyboard.test.mjs     Exact HID packet sequences & safety guards
   store.test.mjs        Store transitions & selectors
-docs/
-  refactor-plan.md      Architecture & refactor plan
-  ui-design-plan.md     HX-CORE cockpit UI specification
+AGENTS.md               Evergreen rules & invariants for coding agents
+ARCHITECTURE.md         Module boundaries, data flow & protocol design
+DESIGN.md               HX-CORE cockpit visual system & Stitch reference
 ```
 
 ## Checks
