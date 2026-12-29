@@ -11,7 +11,7 @@ import { qs } from './dom.js';
  * @param {ReturnType<typeof import('../services/controller.js').createController>} actions
  */
 export function mountKeyboardView(store, actions) {
-  const container = qs('#keyboard');
+  const container = /** @type {HTMLElement} */ (qs('#keyboard'));
   container.replaceChildren();
   container.style.aspectRatio = `${TKL_TOTAL_WIDTH} / ${TKL_TOTAL_HEIGHT}`;
 

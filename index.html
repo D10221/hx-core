@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HX-CORE — WebHID Keyboard Control</title>
   <meta name="description" content="Minimal WebHID configurator for the HyperX Alloy Origins Core (87-key TKL).">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%230B0D0E' stroke='%23A3F02E' stroke-width='8'/%3E%3Crect x='22' y='34' width='56' height='32' rx='4' fill='none' stroke='%23A3F02E' stroke-width='6'/%3E%3C/svg%3E">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%230B0D0E' stroke='%23A3F02E' stroke-width='8'/%3E%3Crect x='22' y='34' width='56' height='32' rx='4' fill='none' stroke='%23A3F02E' stroke-width='6'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/app.css">
 </head>
+
 <body>
   <main class="chassis" aria-label="HX-CORE keyboard instrument">
     <!-- Band 1: Fixed Top Instrument Bar -->
@@ -19,9 +22,12 @@
       </div>
 
       <nav class="profile-switcher" aria-label="Onboard profile">
-        <button type="button" class="profile-slot" data-profile="1" aria-pressed="false" data-hardware-active="false">01</button>
-        <button type="button" class="profile-slot" data-profile="2" aria-pressed="false" data-hardware-active="false">02</button>
-        <button type="button" class="profile-slot" data-profile="3" aria-pressed="true" data-hardware-active="false">03</button>
+        <button type="button" class="profile-slot" data-profile="1" aria-pressed="false"
+          data-hardware-active="false">01</button>
+        <button type="button" class="profile-slot" data-profile="2" aria-pressed="false"
+          data-hardware-active="false">02</button>
+        <button type="button" class="profile-slot" data-profile="3" aria-pressed="true"
+          data-hardware-active="false">03</button>
       </nav>
 
       <div class="top-right">
@@ -46,8 +52,10 @@
 
       <div class="stage-right">
         <button id="readBtn" class="btn" type="button" disabled>READ</button>
-        <button id="filesBtn" class="btn" type="button" aria-expanded="false" aria-controls="filesDrawer">FILES ▸</button>
-        <button id="optionsBtn" class="btn" type="button" aria-expanded="false" aria-controls="optionsPopover">OPTIONS ▸</button>
+        <button id="filesBtn" class="btn" type="button" aria-expanded="false" aria-controls="filesDrawer">FILES
+          ▸</button>
+        <button id="optionsBtn" class="btn" type="button" aria-expanded="false" aria-controls="optionsPopover">OPTIONS
+          ▸</button>
       </div>
     </div>
 
@@ -69,9 +77,12 @@
     <section class="band-deck" aria-label="Control deck">
       <div class="deck-left">
         <div class="deck-tabs" role="tablist" aria-label="Operation mode">
-          <button type="button" class="deck-tab" role="tab" id="tab-upload" data-deck-tab="upload" aria-controls="panel-upload" aria-selected="true">UPLOAD</button>
-          <button type="button" class="deck-tab" role="tab" id="tab-keypress" data-deck-tab="keypress" aria-controls="panel-keypress" aria-selected="false">KEY-PRESS</button>
-          <button type="button" class="deck-tab" role="tab" id="tab-live" data-deck-tab="live" aria-controls="panel-live" aria-selected="false">LIVE</button>
+          <button type="button" class="deck-tab" role="tab" id="tab-upload" data-deck-tab="upload"
+            aria-controls="panel-upload" aria-selected="true">UPLOAD</button>
+          <button type="button" class="deck-tab" role="tab" id="tab-keypress" data-deck-tab="keypress"
+            aria-controls="panel-keypress" aria-selected="false">KEY-PRESS</button>
+          <button type="button" class="deck-tab" role="tab" id="tab-live" data-deck-tab="live"
+            aria-controls="panel-live" aria-selected="false">LIVE</button>
         </div>
 
         <div class="deck-body">
@@ -89,7 +100,8 @@
                 <option value="gradient">GRADIENT</option>
               </select>
               <input id="patternColor" class="color-box" type="color" value="#a3f02e" aria-label="Pattern colour">
-              <input id="patternColorHex" class="hex-box" type="text" value="#A3F02E" maxlength="7" spellcheck="false" aria-label="Pattern hex colour">
+              <input id="patternColorHex" class="hex-box" type="text" value="#A3F02E" maxlength="7" spellcheck="false"
+                aria-label="Pattern hex colour">
               <label for="patternFrames">FRAMES</label>
               <input id="patternFrames" class="num-box" type="number" min="1" max="255" step="1" value="1">
             </div>
@@ -104,8 +116,10 @@
           <div id="panel-keypress" class="deck-panel hidden" role="tabpanel" aria-labelledby="tab-keypress">
             <div class="field-inline">
               <label for="keypressColor">LAYER</label>
-              <input id="keypressColor" class="color-box" type="color" value="#a3f02e" aria-label="Flat key-press colour">
-              <input id="keypressColorHex" class="hex-box" type="text" value="#A3F02E" maxlength="7" spellcheck="false" aria-label="Flat key-press hex colour">
+              <input id="keypressColor" class="color-box" type="color" value="#a3f02e"
+                aria-label="Flat key-press colour">
+              <input id="keypressColorHex" class="hex-box" type="text" value="#A3F02E" maxlength="7" spellcheck="false"
+                aria-label="Flat key-press hex colour">
             </div>
 
             <div class="field-inline">
@@ -124,7 +138,8 @@
             <div class="field-inline">
               <label for="liveColor">COLOUR</label>
               <input id="liveColor" class="color-box" type="color" value="#a3f02e" aria-label="Live stream colour">
-              <input id="liveColorHex" class="hex-box" type="text" value="#A3F02E" maxlength="7" spellcheck="false" aria-label="Live stream hex colour">
+              <input id="liveColorHex" class="hex-box" type="text" value="#A3F02E" maxlength="7" spellcheck="false"
+                aria-label="Live stream hex colour">
             </div>
             <div class="field-inline">
               <label for="liveSeconds">SEC</label>
@@ -144,7 +159,8 @@
     <div id="overlayBackdrop" class="backdrop" aria-hidden="true"></div>
 
     <!-- Sliding Files Drawer (File System Access API) -->
-    <aside id="filesDrawer" class="files-drawer" role="dialog" aria-modal="true" aria-labelledby="filesDrawerTitle" aria-hidden="true">
+    <aside id="filesDrawer" class="files-drawer" role="dialog" aria-modal="true" aria-labelledby="filesDrawerTitle"
+      aria-hidden="true">
       <div class="drawer-head">
         <h2 id="filesDrawerTitle">FILES</h2>
         <button id="closeFilesBtn" class="btn btn-ghost" type="button">ESC</button>
@@ -205,4 +221,5 @@
 
   <script type="module" src="src/main.js"></script>
 </body>
+
 </html>
