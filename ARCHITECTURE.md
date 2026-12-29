@@ -1,6 +1,6 @@
 # Architecture
 
-`hx-core` is a dependency-free, browser-native ES module app for the HyperX Alloy Origins Core (87-key tenkeyless). It talks directly to the keyboard over **WebHID** and manages local `.json` files via the **File System Access API**.
+`hx-core` is a browser-native ES module app for the HyperX Alloy Origins Core (87-key tenkeyless). It talks directly to the keyboard over **WebHID** and manages local `.json` files via the **File System Access API**.
 
 See [`DESIGN.md`](DESIGN.md) for the visual system and [`AGENTS.md`](AGENTS.md) for project invariants.
 
@@ -75,7 +75,7 @@ v1 is intentionally a viewer and uploader. Because `keyboard-view.js` already re
 
 ## Testing Strategy
 
-Tests use Node's built-in test runner (`node --test test/*.test.mjs`) with zero external dependencies:
+Tests use Node's built-in test runner (`node --test test/*.test.mjs`):
 
 - `test/mocks/mock-keyboard.mjs` — `FakeHIDDevice` and stateful `MockKeyboard` implementing the vendor interface.
 - `test/protocol.test.mjs` — TKL geometry, GRB `pack`/`unpack`, colors, inline preset/keypress parsing, pattern generation.

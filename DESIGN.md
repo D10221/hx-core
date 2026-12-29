@@ -72,7 +72,7 @@ colors:
 
 ## Typography
 
-**Red Hat Text** (Stitch target) / system geometric sans (zero-dependency local fallback in `styles/tokens.css`) provides precision for the compact wordmark and section titles. **Instrument Sans** handles functional UI labels, uppercase micro-labels with slight tracking, and drawer copy. **Source Code Pro** / system monospace with `tabular-nums` renders all LCD readouts, profile IDs (`01`, `02`, `03`), frame counters, durations, and hex color codes so numbers never jitter.
+**Red Hat Text** (Stitch target) / system geometric sans (local fallback in `styles/tokens.css`) provides precision for the compact wordmark and section titles. **Instrument Sans** handles functional UI labels, uppercase micro-labels with slight tracking, and drawer copy. **Source Code Pro** / system monospace with `tabular-nums` renders all LCD readouts, profile IDs (`01`, `02`, `03`), frame counters, durations, and hex color codes so numbers never jitter.
 
 ```yaml
 typography:

@@ -1,6 +1,6 @@
 # HX-CORE (`hx-core`)
 
-A minimal, zero-dependency WebHID browser controller for the **HyperX Alloy Origins Core (87-key tenkeyless)** RGB mechanical keyboard — no build step, no bundled presets, no server backend.
+A minimal WebHID browser controller for the **HyperX Alloy Origins Core (87-key tenkeyless)** RGB mechanical keyboard — no build step, no bundled presets, no server backend.
 
 ## Requirements
 
@@ -13,10 +13,10 @@ A minimal, zero-dependency WebHID browser controller for the **HyperX Alloy Orig
 Serve this directory over HTTP:
 
 ```sh
-python3 -m http.server 8080
+npm run dev
 ```
 
-Open <http://localhost:8080/> in Chrome and click **CONNECT**.
+Open <http://localhost:3000/> in Chrome and click **CONNECT**.
 
 ## What it does
 

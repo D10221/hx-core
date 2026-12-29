@@ -8,7 +8,7 @@ For user setup and hardware disclaimers, read [`README.md`](README.md).
 
 ## Core Constraints
 
-- **Zero runtime dependencies & no build step.** Plain ES modules loaded directly by `index.html` over `http://localhost` or HTTPS. Do not add bundlers, frameworks, or runtime npm packages.
+- **Pragmatic dependencies, no build step.** Plain ES modules loaded directly by `index.html` over `http://localhost` or HTTPS. Minimize shipped runtime dependencies where it keeps the app simple, but weigh owning custom code against using proven libraries — especially for dev/tooling that does not ship.
 - **Strict JSDoc typing.** Keep `tsconfig.json` (`allowJs: true`, `checkJs: true`, `strict: true`, `noEmit: true`) passing. Ambient types live in `src/types/{domain,webhid,fs-access}.d.ts`.
 - **Chromium-only APIs by design.** Use **WebHID** for the keyboard and **File System Access API** only for local `.json` files (`showOpenFilePicker`, `showSaveFilePicker`, `showDirectoryPicker`). Do not introduce IndexedDB or bundled color presets/themes. The only `localStorage` entry is the dark/light theme preference.
 - **No external runtime fetches.** Do not reintroduce `fetch()` calls to `presets/`, `layout.json`, or `keymap.json`. Only the 87-key TKL geometry lives in `src/data/tkl-layout.js`.

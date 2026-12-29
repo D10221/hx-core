@@ -3,8 +3,9 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Zero-dependency WebHID browser controller for the HyperX Alloy Origins Core (87-key TKL)",
+  "description": "WebHID browser controller for the HyperX Alloy Origins Core (87-key TKL)",
   "scripts": {
+    "dev": "npx --yes serve -l tcp://127.0.0.1:3000",
     "test": "node --test test/*.test.mjs",
     "typecheck": "tsc --noEmit"
   }
