@@ -13,5 +13,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/**/*.js", "src/**/*.d.ts"]
+  "include": ["public/src/**/*.js", "public/src/**/*.d.ts"]
 }

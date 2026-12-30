@@ -22,7 +22,7 @@ import {
   CMD_WRITE_STORE,
   REPORT_SIZE,
   STORE_CHUNKS,
-} from '../../src/protocol/index.js';
+} from '../../public/src/protocol/index.js';
 
 export function reply(
   command,

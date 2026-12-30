@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { TKL_KEYS } from '../src/data/tkl-layout.js';
+import { TKL_KEYS } from '../public/src/data/tkl-layout.js';
 import {
   BUFLEN,
   brightest,
@@ -17,7 +17,7 @@ import {
   parsePreset,
   uniformColors,
   unpack,
-} from '../src/protocol/index.js';
+} from '../public/src/protocol/index.js';
 
 test('TKL geometry covers exactly the 87 live LEDs', () => {
   assert.equal(TKL_KEYS.length, 87);

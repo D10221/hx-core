@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { uniformColors } from '../src/protocol/index.js';
+import { uniformColors } from '../public/src/protocol/index.js';
 import {
   canRunDeviceAction,
   createInitialState,
@@ -12,7 +12,7 @@ import {
   selectActivateButton,
   selectDisplayFrame,
   selectPrimaryActionLabel,
-} from '../src/state/store.js';
+} from '../public/src/state/store.js';
 
 test('store notifies subscribers on updates and supports unsubscribe', () => {
   const store = createStore(createInitialState({ hidSupported: true }));

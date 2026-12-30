@@ -27,7 +27,7 @@ import {
   REPORT_SIZE,
   uniformColors,
   unpack,
-} from '../src/protocol/index.js';
+} from '../public/src/protocol/index.js';
 import { MockKeyboard, reply } from './mocks/mock-keyboard.mjs';
 
 test('Keyboard reads info, profile, brightness and ignores notifications', async () => {
