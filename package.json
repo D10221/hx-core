@@ -1,6 +1,7 @@
 {
   "name": "hx-core",
   "version": "0.2.0",
+  "license": "GPL-2.0-or-later",
   "private": true,
   "type": "module",
   "description": "WebHID browser controller for the HyperX Alloy Origins Core (87-key TKL)",
