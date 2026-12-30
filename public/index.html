@@ -44,7 +44,6 @@
     <!-- Band 2: Fixed Stage Header Strip -->
     <div class="band-stage-bar">
       <div class="stage-left">
-        <span class="micro-label">PREVIEW</span>
         <span id="stageSourceLabel" class="quiet-note mono">SOLID #000000</span>
       </div>
 
@@ -167,36 +166,44 @@
       </div>
     </aside>
 
-    <!-- Anchored Options Popover -->
-    <div id="optionsPopover" class="options-popover hidden" role="dialog" aria-label="Options">
-      <div class="popover-row">
-        <span class="popover-label">KEY-PRESS LAYER</span>
-        <fieldset class="segmented" aria-label="Key-press write mode on upload">
-          <button type="button" data-kp-mode="match" aria-pressed="true">MATCH</button>
-          <button type="button" data-kp-mode="clear" aria-pressed="false">CLEAR</button>
-          <button type="button" data-kp-mode="keep" aria-pressed="false">KEEP</button>
-        </fieldset>
+    <!-- Sliding Options Drawer -->
+    <aside id="optionsPopover" class="files-drawer options-drawer" role="dialog" aria-modal="true"
+      aria-labelledby="optionsDrawerTitle" aria-hidden="true">
+      <div class="drawer-head">
+        <h2 id="optionsDrawerTitle">OPTIONS</h2>
+        <button id="closeOptionsBtn" class="btn btn-ghost" type="button">ESC</button>
       </div>
 
-      <div class="popover-row">
-        <span class="popover-label">REACTIVE FADE</span>
-        <fieldset class="segmented" aria-label="Reactive fade on upload">
-          <button type="button" data-upload-reactive="on" aria-pressed="true">ON</button>
-          <button type="button" data-upload-reactive="off" aria-pressed="false">OFF</button>
-        </fieldset>
+      <div class="drawer-body">
+        <div class="popover-row">
+          <span class="popover-label">KEY-PRESS LAYER</span>
+          <fieldset class="segmented" aria-label="Key-press write mode on upload">
+            <button type="button" data-kp-mode="match" aria-pressed="true">MATCH</button>
+            <button type="button" data-kp-mode="clear" aria-pressed="false">CLEAR</button>
+            <button type="button" data-kp-mode="keep" aria-pressed="false">KEEP</button>
+          </fieldset>
+        </div>
+
+        <div class="popover-row">
+          <span class="popover-label">REACTIVE FADE</span>
+          <fieldset class="segmented" aria-label="Reactive fade on upload">
+            <button type="button" data-upload-reactive="on" aria-pressed="true">ON</button>
+            <button type="button" data-upload-reactive="off" aria-pressed="false">OFF</button>
+          </fieldset>
+        </div>
+
+        <div class="popover-row popover-row--inline">
+          <label class="popover-label" for="uploadDelayInput">REPORT DELAY (MS)</label>
+          <input id="uploadDelayInput" class="num-box" type="number" min="0" max="500" step="1" value="0">
+        </div>
+
+        <div class="popover-divider"></div>
+
+        <p id="deviceInfoLine" class="popover-device">NO KEYBOARD CONNECTED</p>
+
+        <p class="popover-footnote">Onboard main lighting cannot be read back from the keyboard. Keep your local .json files as the source of truth.</p>
       </div>
-
-      <div class="popover-row">
-        <label class="popover-label" for="uploadDelayInput">REPORT DELAY (MS)</label>
-        <input id="uploadDelayInput" class="num-box" type="number" min="0" max="500" step="1" value="0">
-      </div>
-
-      <div class="popover-divider"></div>
-
-      <p id="deviceInfoLine" class="popover-device">NO KEYBOARD CONNECTED</p>
-
-      <p class="popover-footnote">Onboard main lighting cannot be read back from the keyboard. Keep your local .json files as the source of truth.</p>
-    </div>
+    </aside>
   </main>
 
   <script type="module" src="src/main.js"></script>

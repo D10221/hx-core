@@ -409,13 +409,18 @@ select:focus-visible {
   gap: 8px;
 }
 
-.micro-label {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  margin-right: 4px;
+.stage-left {
+  min-width: 0;
+}
+
+.stage-right {
+  flex-shrink: 0;
+}
+
+#stageSourceLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Band 3: 87-Key TKL Keyboard Stage ---------------------------------- */
@@ -878,22 +883,23 @@ select:focus-visible {
   border-top: 1px solid var(--border);
 }
 
-/* Overlays: Options Popover ------------------------------------------ */
+/* Overlays: Options Drawer ------------------------------------------- */
 
-.options-popover {
-  position: absolute;
-  top: calc(var(--bar-top-h) + var(--bar-stage-h) + 8px);
-  right: 20px;
-  width: min(440px, calc(100% - 24px));
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  z-index: 25;
+.drawer-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px 18px;
 }
 
 .popover-row {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.popover-row--inline {
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -901,7 +907,17 @@ select:focus-visible {
 }
 
 .popover-row + .popover-row {
-  margin-top: 6px;
+  margin-top: 16px;
+}
+
+.options-drawer .segmented {
+  display: flex;
+  width: 100%;
+}
+
+.options-drawer .segmented button {
+  flex: 1 1 0;
+  padding: 0 10px;
 }
 
 .popover-label {
@@ -915,7 +931,7 @@ select:focus-visible {
 
 .popover-divider {
   height: 1px;
-  margin: 12px 0;
+  margin: 18px 0;
   background: var(--border);
 }
 
@@ -1042,6 +1058,25 @@ select:focus-visible {
   .profile-switcher {
     grid-column: 1 / -1;
     justify-content: center;
+  }
+
+  .band-stage-bar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--bar-stage-h);
+    padding: 8px 14px;
+    gap: 8px;
+  }
+
+  .stage-right {
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .stage-right .btn {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 }
 

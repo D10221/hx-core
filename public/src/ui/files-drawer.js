@@ -46,7 +46,7 @@ export function mountFilesDrawer(store, actions) {
       const open = state.filesDrawerOpen;
       drawer.classList.toggle('is-open', open);
       drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
-      backdrop.classList.toggle('is-open', open);
+      backdrop.classList.toggle('is-open', open || state.optionsOpen);
 
       const fsOk = state.files.supported;
       setDisabled(openFolderBtn, !fsOk);

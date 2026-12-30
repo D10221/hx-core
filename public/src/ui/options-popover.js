@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-import { qs, qsa, setHidden, setText } from './dom.js';
+import { qs, qsa, setText } from './dom.js';
 
 /**
- * Anchored Options Popover (upload key-press mode, reactive fade, delay, device info).
+ * Sliding right-hand Options Drawer (upload key-press mode, reactive fade, delay, device info).
  * @param {ReturnType<typeof import('../state/store.js').createStore>} store
  * @param {ReturnType<typeof import('../services/controller.js').createController>} actions
  */
 export function mountOptionsPopover(store, actions) {
   const popover = qs('#optionsPopover');
-  const optionsBtn = qs('#optionsBtn');
+  const closeBtn = /** @type {HTMLButtonElement} */ (qs('#closeOptionsBtn'));
   const kpModeBtns = /** @type {HTMLButtonElement[]} */ (
     qsa('[data-kp-mode]', popover)
   );
@@ -20,6 +20,8 @@ export function mountOptionsPopover(store, actions) {
     qs('#uploadDelayInput', popover)
   );
   const deviceInfoLine = qs('#deviceInfoLine', popover);
+
+  closeBtn.addEventListener('click', () => actions.setOptionsOpen(false));
 
   for (const btn of kpModeBtns) {
     btn.addEventListener('click', () => {
@@ -47,21 +49,11 @@ export function mountOptionsPopover(store, actions) {
     actions.updateUploadOptions({ delayMs: ms });
   });
 
-  document.addEventListener('pointerdown', event => {
-    if (!store.getState().optionsOpen) return;
-    const target = event.target;
-    if (
-      target instanceof Node &&
-      !popover.contains(target) &&
-      !optionsBtn.contains(target)
-    ) {
-      actions.setOptionsOpen(false);
-    }
-  });
-
   return store.subscribe(
     state => {
-      setHidden(popover, !state.optionsOpen);
+      const open = state.optionsOpen;
+      popover.classList.toggle('is-open', open);
+      popover.setAttribute('aria-hidden', open ? 'false' : 'true');
 
       for (const btn of kpModeBtns) {
         btn.setAttribute(
