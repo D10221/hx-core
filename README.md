@@ -43,6 +43,8 @@ A barely tested, WIP, minimal WebHID browser controller for the **HyperX Alloy O
 
 Serve `./public` however you like.
 
+or see the demo [here](https://d10221.github.io/hx-core/)
+
 It's a PWA, so you can 'install' it.
 
 ## Credits
