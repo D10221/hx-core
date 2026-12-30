@@ -884,7 +884,7 @@ select:focus-visible {
   position: absolute;
   top: calc(var(--bar-top-h) + var(--bar-stage-h) + 8px);
   right: 20px;
-  width: 316px;
+  width: min(440px, calc(100% - 24px));
   padding: 16px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
@@ -910,6 +910,7 @@ select:focus-visible {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-muted);
+  white-space: nowrap;
 }
 
 .popover-divider {
