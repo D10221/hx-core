@@ -440,7 +440,7 @@ select:focus-visible {
 .keyboard {
   position: relative;
   width: min(100cqw, calc(100cqh * 18.25 / 6.9));
-  max-width: 100%;
+  max-width: 1080px;
   max-height: 100%;
   user-select: none;
 }
