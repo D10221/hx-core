@@ -236,6 +236,32 @@ select:focus-visible {
   border-bottom: 1px solid var(--border);
 }
 
+.hx-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+  transition: color var(--snap);
+}
+
+.band-top[data-state="connecting"] .hx-logo {
+  color: var(--ink);
+}
+
+.band-top[data-state="connected"] .hx-logo {
+  color: var(--accent);
+}
+
+.band-top[data-state="unsupported"] .hx-logo {
+  color: var(--danger);
+}
+
+.hx-logo svg {
+  display: block;
+  height: 36px;
+  width: auto;
+}
+
 /* Profile switcher: inverse fill = selected, 2px bottom bar = active */
 .profile-switcher {
   display: inline-flex;
@@ -340,7 +366,7 @@ select:focus-visible {
   width: 96px;
   height: 18px;
   margin: 0;
-  accent-color: var(--accent);
+  accent-color: var(--ink);
   cursor: pointer;
 }
 
@@ -371,8 +397,8 @@ select:focus-visible {
 }
 
 .band-top[data-state="connected"] .btn-connect {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 /* Band 2: Stage Header Strip (44px fixed) ---------------------------- */
 
@@ -966,6 +992,10 @@ select:focus-visible {
     gap: 10px;
   }
 
+  .hx-logo svg {
+    height: 30px;
+  }
+
   .profile-slot {
     width: 48px;
     height: 36px;
@@ -977,7 +1007,6 @@ select:focus-visible {
   }
 
   .bright-label {
-    min-width: auto;
     font-size: 11px;
   }
 
