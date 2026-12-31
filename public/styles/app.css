@@ -252,6 +252,10 @@ select:focus-visible {
   color: var(--accent);
 }
 
+:root[data-theme="light"] .band-top[data-state="connected"] .hx-logo {
+  color: var(--ink);
+}
+
 .band-top[data-state="unsupported"] .hx-logo {
   color: var(--danger);
 }
