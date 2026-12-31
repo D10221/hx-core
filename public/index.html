@@ -17,23 +17,46 @@
   <main class="chassis" aria-label="HX-CORE keyboard instrument">
     <!-- Band 1: Fixed Top Instrument Bar -->
     <header id="topBar" class="band-top" data-state="offline">
-      <div class="brand-group">
-        <h1 class="wordmark">HX-CORE</h1>
-      </div>
-
       <nav class="profile-switcher" aria-label="Onboard profile">
         <button type="button" class="profile-slot" data-profile="1" aria-pressed="false"
-          data-hardware-active="false">01</button>
+          data-hardware-active="false" title="Keyboard profile 1">01</button>
         <button type="button" class="profile-slot" data-profile="2" aria-pressed="false"
-          data-hardware-active="false">02</button>
+          data-hardware-active="false" title="Keyboard profile 2">02</button>
         <button type="button" class="profile-slot" data-profile="3" aria-pressed="true"
-          data-hardware-active="false">03</button>
+          data-hardware-active="false" title="Keyboard profile 3">03</button>
+        <button id="activateProfileBtn" class="btn" type="button" disabled
+          title="Activate profile 03 on keyboard" aria-label="Activate profile 03 on keyboard">ACTIVATE</button>
       </nav>
 
+      <div class="hx-logo" role="img" aria-label="HX-CORE">
+        <svg viewBox="176 14 202 122" aria-hidden="true">
+          <defs>
+            <mask id="hx-cut">
+              <rect x="176" y="14" width="202" height="122" fill="#fff"/>
+              <path fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round" d="M336.08,73.94c12.77-12.44,21.49-29.28,23.06-52.07,0,0-5.21,22.66-33.18,44.29-9.34-6.36-19.1-10.87-28.61-14.07-14.95-5.02-29.29-6.75-40.47-7.15-13.36-.47-22.24.95-22.24.95,33.09,2.36,60.09,13.79,81.09,27.44-26.2,16.64-67.7,31-133.1,31.48,0,0,93.61,14.11,144.6-23.37,29.4,22.41,43.97,47,43.97,47-8.3-24.63-20.87-42.12-35.13-54.49Z"/>
+            </mask>
+          </defs>
+          <g mask="url(#hx-cut)">
+            <g transform="translate(204, 0)" fill="currentColor">
+              <polygon points="19.83 28.97 9.78 62.5 21.91 62.5 31.95 28.97 19.83 28.97"/>
+              <path d="M62.9,28.97s-3.35,11.17-3.71,12.33h-27.76l-2.67,8.86h27.78c-.69,2.28-3.71,12.33-3.71,12.33h12.21l10.04-33.52h-12.19Z"/>
+            </g>
+          </g>
+          <path fill="currentColor" d="M336.08,73.94c12.77-12.44,21.49-29.28,23.06-52.07,0,0-5.21,22.66-33.18,44.29-9.34-6.36-19.1-10.87-28.61-14.07-14.95-5.02-29.29-6.75-40.47-7.15-13.36-.47-22.24.95-22.24.95,33.09,2.36,60.09,13.79,81.09,27.44-26.2,16.64-67.7,31-133.1,31.48,0,0,93.61,14.11,144.6-23.37,29.4,22.41,43.97,47,43.97,47-8.3-24.63-20.87-42.12-35.13-54.49Z"/>
+        </svg>
+      </div>
+      
       <div class="top-right">
         <div id="brightControl" class="bright-control is-disabled">
-          <label for="brightnessRange" id="brightnessLabel" class="bright-label">BRIGHT 80%</label>
-          <input id="brightnessRange" class="bright-range" type="range" min="0" max="255" step="1" value="204" disabled>
+          <label for="brightnessRange" class="bright-icon" title="Keyboard brightness">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="3"></circle>
+              <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"></path>
+            </svg>
+          </label>
+          <input id="brightnessRange" class="bright-range" type="range" min="0" max="255" step="1" value="204"
+            aria-label="Keyboard brightness" title="Keyboard brightness 80%" disabled>
+          <span id="brightnessLabel" class="bright-label">80%</span>
         </div>
         <button id="connectBtn" class="btn btn-accent btn-connect" type="button">CONNECT</button>
       </div>
@@ -46,7 +69,6 @@
       </div>
 
       <div class="stage-right">
-        <button id="activateProfileBtn" class="btn" type="button" disabled>ACTIVATE P03</button>
         <button id="filesBtn" class="btn btn-icon" type="button" aria-expanded="false" aria-controls="filesDrawer" aria-label="Files" title="Files">
           <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M2 3.5h4.5l1.5 2h6v7.5H2Z"></path>
@@ -136,7 +158,8 @@
       </div>
 
       <div class="deck-right">
-        <button id="primaryActionBtn" class="btn btn-accent btn-cta" type="button" disabled>UPLOAD TO P03</button>
+        <button id="primaryActionBtn" class="btn btn-accent btn-cta" type="button" disabled
+          title="Upload preset to profile 03" aria-label="Upload animation to profile 03">UPLOAD</button>
       </div>
     </section>
 

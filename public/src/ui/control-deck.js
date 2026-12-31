@@ -3,6 +3,7 @@
 import { hexColor, parseColor } from '../protocol/index.js';
 import {
   canRunDeviceAction,
+  formatProfileCode,
   selectPrimaryActionLabel,
 } from '../state/store.js';
 import { qs, qsa, setDisabled, setHidden, setText } from './dom.js';
@@ -174,7 +175,14 @@ export function mountControlDeck(store, actions) {
       setDisabled(loadKeypressFileBtn, !canAct || !state.files.supported);
       setDisabled(quickOpenFileBtn, !state.files.supported);
       setDisabled(primaryBtn, !canAct);
+      const code = formatProfileCode(state.selectedProfile);
+      const primaryHint =
+        state.deckTab === 'keypress'
+          ? `Apply key-press settings to profile ${code}`
+          : `Upload animation to profile ${code}`;
       setText(primaryBtn, selectPrimaryActionLabel(state));
+      primaryBtn.title = primaryHint;
+      primaryBtn.setAttribute('aria-label', primaryHint);
     },
     { immediate: true },
   );

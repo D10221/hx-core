@@ -236,34 +236,34 @@ select:focus-visible {
   border-bottom: 1px solid var(--border);
 }
 
-.brand-group {
+.hx-logo {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.wordmark {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
+  justify-content: center;
   color: var(--ink-muted);
   transition: color var(--snap);
 }
 
-.band-top[data-state="connecting"] .wordmark {
+.band-top[data-state="connecting"] .hx-logo {
   color: var(--ink);
 }
 
-.band-top[data-state="connected"] .wordmark {
+.band-top[data-state="connected"] .hx-logo {
   color: var(--accent);
 }
 
-.band-top[data-state="unsupported"] .wordmark {
+:root[data-theme="light"] .band-top[data-state="connected"] .hx-logo {
+  color: var(--ink);
+}
+
+.band-top[data-state="unsupported"] .hx-logo {
   color: var(--danger);
+}
+
+.hx-logo svg {
+  display: block;
+  height: 36px;
+  width: auto;
 }
 
 /* Profile switcher: inverse fill = selected, 2px bottom bar = active */
@@ -271,6 +271,10 @@ select:focus-visible {
   display: inline-flex;
   align-items: stretch;
   gap: 6px;
+}
+
+#activateProfileBtn {
+  align-self: center;
 }
 
 .profile-slot {
@@ -344,6 +348,13 @@ select:focus-visible {
   opacity: 0.36;
 }
 
+.bright-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
 .bright-label {
   font-family: var(--font-mono);
   font-size: 13px;
@@ -351,8 +362,7 @@ select:focus-visible {
   letter-spacing: 0.04em;
   color: var(--ink-muted);
   white-space: nowrap;
-  min-width: 96px;
-  text-align: right;
+  min-width: 4ch;
   font-variant-numeric: tabular-nums;
 }
 
@@ -360,7 +370,7 @@ select:focus-visible {
   width: 96px;
   height: 18px;
   margin: 0;
-  accent-color: var(--accent);
+  accent-color: var(--ink);
   cursor: pointer;
 }
 
@@ -391,8 +401,8 @@ select:focus-visible {
 }
 
 .band-top[data-state="connected"] .btn-connect {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 /* Band 2: Stage Header Strip (44px fixed) ---------------------------- */
 
@@ -460,7 +470,7 @@ select:focus-visible {
 .keyboard {
   position: relative;
   width: min(100cqw, calc(100cqh * 18.25 / 6.9));
-  max-width: 100%;
+  max-width: 1080px;
   max-height: 100%;
   user-select: none;
 }
@@ -986,13 +996,8 @@ select:focus-visible {
     gap: 10px;
   }
 
-  .brand-group {
-    gap: 8px;
-  }
-
-  .wordmark {
-    font-size: 15px;
-    letter-spacing: 0.1em;
+  .hx-logo svg {
+    height: 30px;
   }
 
   .profile-slot {
@@ -1006,7 +1011,6 @@ select:focus-visible {
   }
 
   .bright-label {
-    min-width: auto;
     font-size: 11px;
   }
 

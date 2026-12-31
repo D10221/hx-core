@@ -140,11 +140,7 @@ export function canRunDeviceAction(state) {
  * @returns {string}
  */
 export function selectPrimaryActionLabel(state) {
-  const code = formatProfileCode(state.selectedProfile);
-  if (state.deckTab === 'keypress') {
-    return `APPLY TO P${code}`;
-  }
-  return `UPLOAD TO P${code}`;
+  return state.deckTab === 'keypress' ? 'APPLY' : 'UPLOAD';
 }
 
 /**
@@ -153,16 +149,12 @@ export function selectPrimaryActionLabel(state) {
  * @returns {{ label: string, disabled: boolean }}
  */
 export function selectActivateButton(state) {
-  const code = formatProfileCode(state.selectedProfile);
   const isActive =
     state.connection === 'connected' &&
     state.activeProfile === state.selectedProfile;
-  if (isActive) {
-    return { label: `P${code} ACTIVE`, disabled: true };
-  }
   return {
-    label: `ACTIVATE P${code}`,
-    disabled: !canRunDeviceAction(state),
+    label: 'ACTIVATE',
+    disabled: isActive || !canRunDeviceAction(state),
   };
 }
 

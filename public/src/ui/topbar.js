@@ -59,10 +59,9 @@ export function mountTopbar(store, actions) {
       if (document.activeElement !== brightRange) {
         brightRange.value = String(state.brightness);
       }
-      setText(
-        brightLabel,
-        `BRIGHT ${formatBrightnessPercent(state.brightness)}`,
-      );
+      const pct = formatBrightnessPercent(state.brightness);
+      setText(brightLabel, pct);
+      brightRange.title = `Keyboard brightness ${pct}`;
 
       setDisabled(
         connectBtn,
