@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-import { createController, loadInitialTheme } from './services/controller.js';
+import {
+  createController,
+  loadInitialSwatches,
+  loadInitialTheme,
+} from './services/controller.js';
 import { isFsAccessSupported } from './services/files.js';
 import { checkHidSupport } from './services/hid.js';
 import { createInitialState, createStore } from './state/store.js';
@@ -14,6 +18,7 @@ import { mountTopbar } from './ui/topbar.js';
 
 const initialState = createInitialState({
   theme: loadInitialTheme(),
+  swatches: loadInitialSwatches(),
   fsSupported: isFsAccessSupported(),
   hidSupported: checkHidSupport().supported,
 });
@@ -32,6 +37,18 @@ mountOptionsPopover(store, actions);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     actions.closeOverlays();
+    return;
+  }
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    !event.shiftKey &&
+    event.key.toLowerCase() === 'z'
+  ) {
+    const tag = event.target instanceof HTMLElement ? event.target.tagName : '';
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+      event.preventDefault();
+      actions.undoPaint();
+    }
   }
 });
 

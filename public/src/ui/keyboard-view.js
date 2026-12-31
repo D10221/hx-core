@@ -7,11 +7,11 @@ import {
   TKL_TOTAL_WIDTH,
 } from '../data/tkl-layout.js';
 import { hexColor } from '../protocol/index.js';
-import { selectDisplayFrame } from '../state/store.js';
+import { isStagePaintable, selectDisplayFrame } from '../state/store.js';
 import { qs } from './dom.js';
 
 /**
- * Band 3: 87-key TKL physical stage with smooth source frame playback.
+ * Band 3: 87-key TKL physical stage with frame playback and click/drag painting.
  * @param {ReturnType<typeof import('../state/store.js').createStore>} store
  * @param {ReturnType<typeof import('../services/controller.js').createController>} actions
  */
@@ -23,6 +23,15 @@ export function mountKeyboardView(store, actions) {
   /** @type {Map<number, { el: HTMLDivElement, name: string, colorHex: string }>} */
   const keyMap = new Map();
 
+  let painting = false;
+  const finishStroke = () => {
+    if (!painting) return;
+    painting = false;
+    actions.endPaintStroke();
+  };
+  window.addEventListener('pointerup', finishStroke);
+  window.addEventListener('pointercancel', finishStroke);
+
   const gap = 4;
   for (const key of TKL_KEYS) {
     const el = document.createElement('div');
@@ -33,12 +42,29 @@ export function mountKeyboardView(store, actions) {
     el.style.height = `calc(${(1 / TKL_TOTAL_HEIGHT) * 100}% - ${gap}px)`;
     el.textContent = key.label;
     el.dataset.key = key.name;
+    el.dataset.index = String(key.index);
 
-    el.addEventListener('pointerenter', () => {
+    const updateHover = () => {
       const entry = keyMap.get(key.index);
       const displayLabel = key.label || 'SPACE';
       const hexVal = entry ? entry.colorHex.toUpperCase() : '#000000';
       actions.setHoverText(`KEY ${displayLabel} · ${hexVal}`);
+    };
+
+    el.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      if (!isStagePaintable(store.getState())) return;
+      event.preventDefault();
+      painting = true;
+      actions.beginPaintStroke();
+      actions.paintKey(key.index);
+      updateHover();
+    });
+    el.addEventListener('pointerenter', () => {
+      if (painting && isStagePaintable(store.getState())) {
+        actions.paintKey(key.index);
+      }
+      updateHover();
     });
     el.addEventListener('pointerleave', () => {
       actions.setHoverText(null);
@@ -68,7 +94,7 @@ export function mountKeyboardView(store, actions) {
       if (off) {
         entry.el.style.color = '';
       } else {
-        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        const lum = 0.2126 * r + 0.7152 * g + 0.7152 * b;
         entry.el.style.color = lum > 135 ? '#0b0d0e' : '#f4f7f6';
       }
     }
@@ -85,6 +111,8 @@ export function mountKeyboardView(store, actions) {
 
   const unsub = store.subscribe(
     state => {
+      container.dataset.paintable = isStagePaintable(state) ? 'true' : 'false';
+
       const framesChanged = state.source.frames !== lastFramesRef;
       lastFramesRef = state.source.frames;
 
@@ -96,14 +124,14 @@ export function mountKeyboardView(store, actions) {
       paint(selectDisplayFrame(state, animIndex));
 
       const shouldAnimate =
-        state.deckTab === 'upload' &&
+        state.deckTab === 'pattern' &&
         state.source.frames.length > 1 &&
         !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
       if (shouldAnimate && timer === null) {
         timer = window.setInterval(() => {
           const cur = store.getState();
-          if (cur.deckTab !== 'upload' || cur.source.frames.length <= 1) {
+          if (cur.deckTab !== 'pattern' || cur.source.frames.length <= 1) {
             stopAnim();
             return;
           }
@@ -123,6 +151,8 @@ export function mountKeyboardView(store, actions) {
   );
 
   return () => {
+    window.removeEventListener('pointerup', finishStroke);
+    window.removeEventListener('pointercancel', finishStroke);
     stopAnim();
     unsub();
   };

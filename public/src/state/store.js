@@ -1,12 +1,24 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+export const DEFAULT_SWATCHES = [
+  '#000000',
+  '#ffffff',
+  '#ff1a00',
+  '#ffaa00',
+  '#a3f02e',
+  '#00e676',
+  '#0099ff',
+  '#9900ff',
+];
+
 /**
  * Create the initial application state.
- * @param {{ theme?: import('../types/domain.js').Theme, fsSupported?: boolean, hidSupported?: boolean }} [options]
+ * @param {{ theme?: import('../types/domain.js').Theme, swatches?: string[], fsSupported?: boolean, hidSupported?: boolean }} [options]
  * @returns {import('../types/domain.js').AppState}
  */
 export function createInitialState({
   theme = 'auto',
+  swatches = DEFAULT_SWATCHES,
   fsSupported = false,
   hidSupported = true,
 } = {}) {
@@ -17,7 +29,7 @@ export function createInitialState({
     activeProfile: null,
     selectedProfile: 3,
     brightness: 204,
-    deckTab: 'upload',
+    deckTab: 'pattern',
     source: {
       kind: 'pattern',
       patternName: 'solid',
@@ -30,7 +42,13 @@ export function createInitialState({
       error: null,
       fileName: null,
     },
-    keypressColor: '#000000',
+    keypressAll: true,
+    palette: {
+      swatches: [...swatches],
+      editorIndex: 4,
+      keypressIndex: 0,
+    },
+    previewing: false,
     uploadOptions: {
       delayMs: 0,
     },
@@ -156,6 +174,30 @@ export function selectActivateButton(state) {
 }
 
 /**
+ * Return whether clicking/dragging keys on the 87-key stage should paint.
+ * @param {import('../types/domain.js').AppState} state
+ * @returns {boolean}
+ */
+export function isStagePaintable(state) {
+  return (
+    state.deckTab === 'edit' ||
+    (state.deckTab === 'keypress' && !state.keypressAll)
+  );
+}
+
+/**
+ * Return the active brush hex colour for `'edit'` or `'keypress'`.
+ * @param {import('../types/domain.js').AppState} state
+ * @param {'edit' | 'keypress'} target
+ * @returns {string}
+ */
+export function selectActiveSwatchColor(state, target) {
+  const idx =
+    target === 'edit' ? state.palette.editorIndex : state.palette.keypressIndex;
+  return state.palette.swatches[idx] ?? '#000000';
+}
+
+/**
  * Derive the active preview frame buffer to render on the 87-key stage.
  * @param {import('../types/domain.js').AppState} state
  * @param {number} [animIndex]
@@ -166,5 +208,8 @@ export function selectDisplayFrame(state, animIndex = 0) {
     return state.source.keypress;
   }
   if (!state.source.frames.length) return null;
+  if (state.deckTab === 'edit') {
+    return state.source.frames[0];
+  }
   return state.source.frames[animIndex % state.source.frames.length];
 }

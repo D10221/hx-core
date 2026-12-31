@@ -101,22 +101,20 @@
     <section class="band-deck" aria-label="Control deck">
       <div class="deck-left">
         <div class="deck-tabs" role="tablist" aria-label="Operation mode">
-          <button type="button" class="deck-tab" role="tab" id="tab-upload" data-deck-tab="upload"
-            aria-controls="panel-upload" aria-selected="true">UPLOAD</button>
+          <button type="button" class="deck-tab" role="tab" id="tab-pattern" data-deck-tab="pattern"
+            aria-controls="panel-pattern" aria-selected="true">PATTERN</button>
           <button type="button" class="deck-tab" role="tab" id="tab-keypress" data-deck-tab="keypress"
             aria-controls="panel-keypress" aria-selected="false">KEY-PRESS</button>
+          <button type="button" class="deck-tab" role="tab" id="tab-edit" data-deck-tab="edit"
+            aria-controls="panel-edit" aria-selected="false">EDIT</button>
         </div>
 
         <div class="deck-body">
-          <!-- UPLOAD panel -->
-          <div id="panel-upload" class="deck-panel" role="tabpanel" aria-labelledby="tab-upload">
-            <fieldset class="segmented" aria-label="Upload source type">
-              <button id="srcPatternBtn" type="button" data-source-kind="pattern" aria-pressed="true">PATTERN</button>
-              <button id="srcFileBtn" type="button" data-source-kind="file" aria-pressed="false">FILE</button>
-            </fieldset>
-
+          <!-- PATTERN panel -->
+          <div id="panel-pattern" class="deck-panel" role="tabpanel" aria-labelledby="tab-pattern">
             <div id="patternControls" class="field-inline">
-              <select id="patternName" class="select-box" aria-label="Pattern type">
+              <label for="patternName">MODE</label>
+              <select id="patternName" class="select-box" aria-label="Pattern mode">
                 <option value="solid">SOLID</option>
                 <option value="breathe">BREATHE</option>
                 <option value="gradient">GRADIENT</option>
@@ -127,37 +125,39 @@
               <label for="patternFrames">FRAMES</label>
               <input id="patternFrames" class="num-box" type="number" min="1" max="255" step="1" value="1">
             </div>
-
-            <div id="fileControls" class="field-inline hidden">
-              <span id="activeFilePill" class="file-pill">NO FILE OPEN</span>
-              <button id="quickOpenFileBtn" class="btn" type="button">OPEN FILE</button>
-            </div>
           </div>
 
           <!-- KEY-PRESS panel -->
           <div id="panel-keypress" class="deck-panel hidden" role="tabpanel" aria-labelledby="tab-keypress">
             <div class="field-inline">
-              <label for="keypressColor">LAYER</label>
-              <input id="keypressColor" class="color-box" type="color" value="#000000"
-                aria-label="Flat key-press colour">
               <input id="keypressColorHex" class="hex-box" type="text" value="#000000" maxlength="7" spellcheck="false"
-                aria-label="Flat key-press hex colour">
+                aria-label="Key-press swatch hex colour">
+              <fieldset id="keypressPalette" class="palette" aria-label="Key-press colour swatches"></fieldset>
             </div>
 
+            <label class="check-inline" title="Apply selected colour to all keys; uncheck to paint individual keys">
+              <input id="keypressAll" type="checkbox" checked>
+              <span>ALL</span>
+            </label>
+
+            <button id="reactiveBtn" class="btn btn-toggle" type="button" aria-pressed="false"
+              title="Toggle reactive fade on keypress" aria-label="Toggle reactive fade on keypress">REACTIVE</button>
+          </div>
+
+          <!-- EDIT panel -->
+          <div id="panel-edit" class="deck-panel hidden" role="tabpanel" aria-labelledby="tab-edit">
             <div class="field-inline">
-              <span class="quiet-note">REACTIVE</span>
-              <fieldset class="segmented" aria-label="Reactive fade on keypress">
-                <button id="reactiveOnBtn" type="button" data-reactive="on" aria-pressed="false">ON</button>
-                <button id="reactiveOffBtn" type="button" data-reactive="off" aria-pressed="true">OFF</button>
-              </fieldset>
+              <input id="editorColorHex" class="hex-box" type="text" value="#A3F02E" maxlength="7" spellcheck="false"
+                aria-label="Brush swatch hex colour">
+              <fieldset id="editorPalette" class="palette" aria-label="Brush colour swatches"></fieldset>
             </div>
-
-            <button id="loadKeypressFileBtn" class="btn" type="button">LOAD FILE</button>
           </div>
         </div>
       </div>
 
       <div class="deck-right">
+        <button id="previewBtn" class="btn btn-cta" type="button" aria-pressed="false" disabled
+          title="Temporarily preview on keyboard" aria-label="Temporarily preview on keyboard">PREVIEW</button>
         <button id="primaryActionBtn" class="btn btn-accent btn-cta" type="button" disabled
           title="Upload preset to profile 03" aria-label="Upload animation to profile 03">UPLOAD</button>
       </div>

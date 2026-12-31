@@ -1,20 +1,25 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 import {
-  brightest,
   formatPresetJson,
   generatePattern,
   hex,
   hexColor,
   Keyboard,
+  pack,
   parseColor,
+  sleep,
   uniformColors,
 } from '../protocol/index.js';
-import { formatProfileCode } from '../state/store.js';
+import {
+  DEFAULT_SWATCHES,
+  formatProfileCode,
+  selectActiveSwatchColor,
+  selectDisplayFrame,
+} from '../state/store.js';
 import {
   isAbortError,
   listFolderJsonFiles,
-  loadKeypressFromHandle,
   loadPresetFromHandle,
   pickFolder,
   pickJsonFile,
@@ -30,6 +35,72 @@ import {
 import { logger } from './logger.js';
 
 const THEME_KEY = 'hx-core-theme';
+const PALETTE_KEY = 'hx-core-palette';
+const MAX_UNDO = 40;
+const PREVIEW_INTERVAL_MS = 33;
+
+/**
+ * Load persisted 8-slot swatch palette (falls back to DEFAULT_SWATCHES).
+ * @returns {string[]}
+ */
+export function loadInitialSwatches() {
+  try {
+    const raw = localStorage.getItem(PALETTE_KEY);
+    if (!raw) return [...DEFAULT_SWATCHES];
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length === DEFAULT_SWATCHES.length) {
+      return parsed.map(item => hexColor(parseColor(item)));
+    }
+  } catch {
+    // ignore storage or parse errors
+  }
+  return [...DEFAULT_SWATCHES];
+}
+
+/** @param {string[]} swatches */
+function persistSwatches(swatches) {
+  try {
+    localStorage.setItem(PALETTE_KEY, JSON.stringify(swatches));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+/**
+ * Clone a 94-LED frame buffer.
+ * @param {import('../types/domain.js').Frame} frame
+ * @returns {import('../types/domain.js').Frame}
+ */
+function cloneFrame(frame) {
+  return frame.map(
+    rgb =>
+      /** @type {import('../types/domain.js').RGB} */ ([
+        rgb[0],
+        rgb[1],
+        rgb[2],
+      ]),
+  );
+}
+
+/**
+ * Return true if every LED in `frame` is `[0, 0, 0]`.
+ * @param {import('../types/domain.js').Frame} frame
+ * @returns {boolean}
+ */
+function isFrameOff(frame) {
+  return frame.every(rgb => rgb[0] === 0 && rgb[1] === 0 && rgb[2] === 0);
+}
+
+/**
+ * Return true if all LEDs in `frame` share the same colour.
+ * @param {import('../types/domain.js').Frame} frame
+ * @returns {boolean}
+ */
+function isFrameUniform(frame) {
+  if (!frame.length) return true;
+  const [r, g, b] = frame[0];
+  return frame.every(rgb => rgb[0] === r && rgb[1] === g && rgb[2] === b);
+}
 
 /**
  * Detect initial theme preference (saved choice -> auto).
@@ -70,6 +141,50 @@ export function createController(store) {
   let device = null;
   let sourceSeq = 0;
 
+  /** @type {Array<{ frames: import('../types/domain.js').Frame[], keypress: import('../types/domain.js').Frame | null, label: string }>} */
+  const undoStack = [];
+  let strokeActive = false;
+  /** @type {{ frames: import('../types/domain.js').Frame[], keypress: import('../types/domain.js').Frame | null, label: string } | null} */
+  let strokeSnapshot = null;
+
+  /** @type {AbortController | null} */
+  let previewAbort = null;
+  /** @type {Promise<void> | null} */
+  let previewTask = null;
+  let previewPaused = false;
+
+  /** @returns {{ frames: import('../types/domain.js').Frame[], keypress: import('../types/domain.js').Frame | null, label: string }} */
+  function captureSnapshot() {
+    const s = store.getState().source;
+    return {
+      frames: s.frames.map(cloneFrame),
+      keypress: s.keypress ? cloneFrame(s.keypress) : null,
+      label: s.label,
+    };
+  }
+
+  /** @param {{ frames: import('../types/domain.js').Frame[], keypress: import('../types/domain.js').Frame | null, label: string }} snap */
+  function pushUndo(snap) {
+    undoStack.push(snap);
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+  }
+
+  /** Stop live preview streaming if active and wait for any in-flight write. */
+  async function stopPreview() {
+    if (previewAbort) {
+      previewAbort.abort();
+      previewAbort = null;
+    }
+    const task = previewTask;
+    previewTask = null;
+    if (store.getState().previewing) {
+      store.setState({ previewing: false });
+    }
+    if (task) {
+      await task;
+    }
+  }
+
   /**
    * @param {string} message
    * @param {string} [counter]
@@ -95,7 +210,10 @@ export function createController(store) {
   function defaultCounter() {
     const s = store.getState();
     if (s.deckTab === 'keypress') {
-      return 'KEY-PRESS LAYER';
+      return s.keypressAll ? 'KEY-PRESS LAYER' : 'KEY-PRESS · PAINT';
+    }
+    if (s.deckTab === 'edit') {
+      return 'EDIT BASE';
     }
     if (s.source.frames.length > 1) {
       const total = String(s.source.frames.length).padStart(2, '0');
@@ -120,6 +238,10 @@ export function createController(store) {
     }
     if (s.source.error) {
       setLcd('SOURCE ERROR — SEE CONSOLE', '', 'error', null);
+      return;
+    }
+    if (s.previewing) {
+      setLcd('PREVIEWING LIVE · NOT SAVED', defaultCounter(), 'accent', null);
       return;
     }
     const target = formatProfileCode(s.selectedProfile);
@@ -149,6 +271,7 @@ export function createController(store) {
       setLcd('OFFLINE', defaultCounter(), 'normal', null);
       return;
     }
+    await stopPreview();
     store.setState({ busy: label });
     try {
       await fn();
@@ -214,6 +337,7 @@ export function createController(store) {
   }
 
   async function disconnect() {
+    await stopPreview();
     const prevKb = kb;
     kb = null;
     device = null;
@@ -222,6 +346,7 @@ export function createController(store) {
       deviceInfo: null,
       activeProfile: null,
       busy: null,
+      previewing: false,
     });
     if (prevKb) {
       try {
@@ -404,6 +529,7 @@ export function createController(store) {
         store.getState().busy !== null
       )
         return;
+      previewPaused = true;
       try {
         await kb.setBrightness(clamped);
         const got = await kb.getBrightness();
@@ -412,6 +538,8 @@ export function createController(store) {
       } catch (err) {
         logger.error('Failed to set brightness', err);
         setLcd('FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
+      } finally {
+        previewPaused = false;
       }
     },
 
@@ -461,12 +589,32 @@ export function createController(store) {
       }));
     },
 
-    /** @param {string} hexVal */
-    setKeypressColor(hexVal) {
+    /**
+     * Select one of the 8 swatch slots for `'edit'` or `'keypress'`.
+     * @param {'edit' | 'keypress'} target
+     * @param {number} index
+     */
+    selectSwatch(target, index) {
+      const s = store.getState();
+      if (index < 0 || index >= s.palette.swatches.length) return;
+      if (target === 'edit') {
+        store.setState(prev => ({
+          palette: { ...prev.palette, editorIndex: index },
+        }));
+        return;
+      }
+      const hexVal = s.palette.swatches[index];
+      if (!s.keypressAll) {
+        store.setState(prev => ({
+          palette: { ...prev.palette, keypressIndex: index },
+        }));
+        return;
+      }
       const rgb = parseColor(hexVal);
       const isOff = rgb[0] === 0 && rgb[1] === 0 && rgb[2] === 0;
+      pushUndo(captureSnapshot());
       store.setState(prev => ({
-        keypressColor: hexColor(rgb),
+        palette: { ...prev.palette, keypressIndex: index },
         source: {
           ...prev.source,
           keypress: isOff ? null : uniformColors(rgb),
@@ -475,37 +623,224 @@ export function createController(store) {
       }));
     },
 
-    /** @param {boolean} enabled */
-    setKeypressReactive(enabled) {
+    /**
+     * Update the colour stored in swatch slot `index` and persist to storage.
+     * @param {'edit' | 'keypress'} target
+     * @param {number} index
+     * @param {string} hexVal
+     */
+    updateSwatchColor(target, index, hexVal) {
+      const s = store.getState();
+      if (index < 0 || index >= s.palette.swatches.length) return;
+      const rgb = parseColor(hexVal);
+      const normalized = hexColor(rgb);
+      const swatches = [...s.palette.swatches];
+      swatches[index] = normalized;
+      persistSwatches(swatches);
+
+      if (target === 'keypress' && s.keypressAll) {
+        const isOff = rgb[0] === 0 && rgb[1] === 0 && rgb[2] === 0;
+        store.setState(prev => ({
+          palette: { ...prev.palette, swatches, keypressIndex: index },
+          source: {
+            ...prev.source,
+            keypress: isOff ? null : uniformColors(rgb),
+          },
+          files: { ...prev.files, dirty: true },
+        }));
+        return;
+      }
+
       store.setState(prev => ({
-        source: { ...prev.source, reactive: enabled },
+        palette: {
+          ...prev.palette,
+          swatches,
+          editorIndex: target === 'edit' ? index : prev.palette.editorIndex,
+          keypressIndex:
+            target === 'keypress' ? index : prev.palette.keypressIndex,
+        },
+      }));
+    },
+
+    /** @param {boolean} all */
+    setKeypressAll(all) {
+      const s = store.getState();
+      if (s.keypressAll === all) return;
+      if (all) {
+        const rgb = parseColor(selectActiveSwatchColor(s, 'keypress'));
+        const isOff = rgb[0] === 0 && rgb[1] === 0 && rgb[2] === 0;
+        pushUndo(captureSnapshot());
+        store.setState(prev => ({
+          keypressAll: true,
+          source: {
+            ...prev.source,
+            keypress: isOff ? null : uniformColors(rgb),
+          },
+          files: { ...prev.files, dirty: true },
+        }));
+      } else {
+        store.setState({ keypressAll: false });
+      }
+      syncIdleLcd();
+    },
+
+    toggleKeypressReactive() {
+      store.setState(prev => ({
+        source: { ...prev.source, reactive: !prev.source.reactive },
         files: { ...prev.files, dirty: true },
       }));
     },
 
-    async loadKeypressFromFile() {
-      try {
-        const handle = await pickJsonFile();
-        if (!handle) return;
-        const { colors, fileName } = await loadKeypressFromHandle(handle);
-        const swatch = hexColor(brightest([colors]));
+    beginPaintStroke() {
+      strokeActive = true;
+      strokeSnapshot = captureSnapshot();
+    },
+
+    endPaintStroke() {
+      strokeActive = false;
+      strokeSnapshot = null;
+    },
+
+    /** @param {number} index */
+    paintKey(index) {
+      const s = store.getState();
+      if (s.deckTab === 'edit') {
+        const rgb = parseColor(selectActiveSwatchColor(s, 'edit'));
+        const baseFrame = s.source.frames.length
+          ? cloneFrame(s.source.frames[0])
+          : uniformColors([0, 0, 0]);
+        const cur = baseFrame[index];
+        const unchanged =
+          cur &&
+          cur[0] === rgb[0] &&
+          cur[1] === rgb[1] &&
+          cur[2] === rgb[2] &&
+          s.source.frames.length === 1;
+        if (unchanged) return;
+
+        if (strokeActive) {
+          if (strokeSnapshot) {
+            pushUndo(strokeSnapshot);
+            strokeSnapshot = null;
+          }
+        } else {
+          pushUndo(captureSnapshot());
+        }
+
+        baseFrame[index] = [rgb[0], rgb[1], rgb[2]];
         store.setState(prev => ({
-          keypressColor: swatch,
-          source: { ...prev.source, keypress: colors },
+          source: {
+            ...prev.source,
+            frames: [baseFrame],
+            label: prev.source.fileName ? prev.source.label : 'CUSTOM',
+            error: null,
+          },
           files: { ...prev.files, dirty: true },
         }));
-        logger.info(`Loaded key-press layer from "${fileName}"`);
-        setLcd(
-          `KEY-PRESS · ${fileName.toUpperCase()}`,
-          defaultCounter(),
-          'accent',
-          null,
-        );
-      } catch (err) {
-        if (isAbortError(err)) return;
-        logger.error('Failed to load key-press file', err);
-        setLcd('INVALID JSON — SEE CONSOLE', defaultCounter(), 'error', null);
+        return;
       }
+
+      if (s.deckTab === 'keypress' && !s.keypressAll) {
+        const rgb = parseColor(selectActiveSwatchColor(s, 'keypress'));
+        const kpFrame = s.source.keypress
+          ? cloneFrame(s.source.keypress)
+          : uniformColors([0, 0, 0]);
+        const cur = kpFrame[index];
+        if (
+          cur &&
+          cur[0] === rgb[0] &&
+          cur[1] === rgb[1] &&
+          cur[2] === rgb[2]
+        ) {
+          return;
+        }
+
+        if (strokeActive) {
+          if (strokeSnapshot) {
+            pushUndo(strokeSnapshot);
+            strokeSnapshot = null;
+          }
+        } else {
+          pushUndo(captureSnapshot());
+        }
+
+        kpFrame[index] = [rgb[0], rgb[1], rgb[2]];
+        store.setState(prev => ({
+          source: {
+            ...prev.source,
+            keypress: isFrameOff(kpFrame) ? null : kpFrame,
+          },
+          files: { ...prev.files, dirty: true },
+        }));
+      }
+    },
+
+    undoPaint() {
+      const snap = undoStack.pop();
+      if (!snap) return;
+      store.setState(prev => ({
+        source: {
+          ...prev.source,
+          frames: snap.frames,
+          keypress: snap.keypress,
+          label: snap.label,
+        },
+        files: { ...prev.files, dirty: true },
+      }));
+      syncIdleLcd();
+    },
+
+    async togglePreview() {
+      if (store.getState().previewing) {
+        await stopPreview();
+        syncIdleLcd();
+        return;
+      }
+      const s = store.getState();
+      if (!kb || s.connection !== 'connected' || s.busy !== null) return;
+
+      const controller = new AbortController();
+      previewAbort = controller;
+      store.setState({ previewing: true });
+      syncIdleLcd();
+
+      let animIndex = 0;
+      previewTask = (async () => {
+        try {
+          while (!controller.signal.aborted && kb) {
+            if (!previewPaused) {
+              const cur = store.getState();
+              const frame =
+                selectDisplayFrame(cur, animIndex) ?? uniformColors([0, 0, 0]);
+              if (cur.deckTab === 'pattern' && cur.source.frames.length > 1) {
+                animIndex = (animIndex + 1) % cur.source.frames.length;
+              } else {
+                animIndex = 0;
+              }
+              await kb.stream(pack(frame));
+            }
+            if (controller.signal.aborted) break;
+            await sleep(PREVIEW_INTERVAL_MS);
+          }
+        } catch (err) {
+          if (!controller.signal.aborted) {
+            logger.error('Live preview failed', err);
+            setLcd(
+              'PREVIEW FAILED — SEE CONSOLE',
+              defaultCounter(),
+              'error',
+              null,
+            );
+          }
+        } finally {
+          if (previewAbort === controller) {
+            previewAbort = null;
+          }
+          if (store.getState().previewing) {
+            store.setState({ previewing: false });
+          }
+        }
+      })();
     },
 
     async openFile() {
@@ -550,11 +885,13 @@ export function createController(store) {
       try {
         const parsed = await loadPresetFromHandle(handle);
         if (seq !== sourceSeq) return;
-        const kpSwatch = parsed.keypress
-          ? hexColor(brightest([parsed.keypress]))
-          : '#000000';
+        const kpUniform = parsed.keypress
+          ? isFrameUniform(parsed.keypress)
+          : true;
+        undoStack.length = 0;
+        strokeSnapshot = null;
         store.setState(prev => ({
-          keypressColor: kpSwatch,
+          keypressAll: kpUniform,
           source: {
             ...prev.source,
             kind: 'file',

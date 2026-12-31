@@ -47,13 +47,19 @@ export interface TklKey {
 }
 
 export type ProfileId = 1 | 2 | 3;
-export type DeckTab = 'upload' | 'keypress';
+export type DeckTab = 'pattern' | 'keypress' | 'edit';
 export type SourceKind = 'pattern' | 'file';
 export type PatternName = 'solid' | 'breathe' | 'gradient';
 export type Theme = 'auto' | 'dark' | 'light';
 export type ConnectionStatus =
   'offline' | 'connecting' | 'connected' | 'unsupported';
 export type LcdTone = 'normal' | 'accent' | 'error';
+
+export interface PaletteState {
+  swatches: string[];
+  editorIndex: number;
+  keypressIndex: number;
+}
 
 export interface SourceState {
   kind: SourceKind;
@@ -103,7 +109,9 @@ export interface AppState {
   brightness: number;
   deckTab: DeckTab;
   source: SourceState;
-  keypressColor: string;
+  keypressAll: boolean;
+  palette: PaletteState;
+  previewing: boolean;
   uploadOptions: UploadOptionsState;
   files: FilesState;
   lcd: LcdState;
