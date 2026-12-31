@@ -27,7 +27,7 @@ const SHORT_LABELS = {
   end: 'END',
   pageup: 'PGUP',
   pagedown: 'PGDN',
-  space: '',
+  space: 'SPACE',
   grave: '`',
   minus: '-',
   equal: '=',
