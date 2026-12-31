@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HX-CORE — WebHID Keyboard Control</title>
-  <meta name="description" content="Minimal WebHID configurator for the HyperX Alloy Origins Core (87-key TKL).">
+  <meta name="description" content="WebHID configurator for the HyperX Alloy Origins Core.">
   <meta name="theme-color" content="#0b0d0e">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -16,10 +16,9 @@
 <body>
   <main class="chassis" aria-label="HX-CORE keyboard instrument">
     <!-- Band 1: Fixed Top Instrument Bar -->
-    <header class="band-top">
+    <header id="topBar" class="band-top" data-state="offline">
       <div class="brand-group">
         <h1 class="wordmark">HX-CORE</h1>
-        <span id="connBadge" class="state-badge" data-state="offline">OFFLINE</span>
       </div>
 
       <nav class="profile-switcher" aria-label="Onboard profile">
@@ -65,8 +64,8 @@
 
     <!-- Band 4: Single-line LCD Readout Bar -->
     <div id="lcdBar" class="band-lcd" data-tone="normal" role="status" aria-live="polite">
-      <span id="lcdMessage" class="lcd-message">OFFLINE · PREVIEW ONLY</span>
-      <span id="lcdCounter" class="lcd-counter">87 KEYS</span>
+      <span id="lcdMessage" class="lcd-message">OFFLINE</span>
+      <span id="lcdCounter" class="lcd-counter"></span>
       <div id="lcdProgress" class="lcd-progress" aria-hidden="true"></div>
     </div>
 

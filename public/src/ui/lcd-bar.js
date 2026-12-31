@@ -14,11 +14,9 @@ export function mountLcdBar(store) {
 
   return store.subscribe(
     state => {
-      const text = state.hoverText ?? state.lcd.message;
-      const tone = state.hoverText ? 'normal' : state.lcd.tone;
-      bar.setAttribute('data-tone', tone);
-      setText(message, text);
-      setText(counter, state.lcd.counter);
+      bar.setAttribute('data-tone', state.lcd.tone);
+      setText(message, state.lcd.message);
+      setText(counter, state.hoverText ?? state.lcd.counter);
 
       if (state.lcd.progress === null) {
         progress.style.opacity = '0';

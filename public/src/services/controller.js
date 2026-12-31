@@ -102,7 +102,7 @@ export function createController(store) {
       const total = String(s.source.frames.length).padStart(2, '0');
       return `FRAME 01 / ${total}`;
     }
-    return '87 KEYS';
+    return '';
   }
 
   /**
@@ -113,14 +113,14 @@ export function createController(store) {
     if (s.connection === 'unsupported') return;
     if (s.connection !== 'connected') {
       if (s.source.error) {
-        setLcd('SOURCE ERROR — SEE CONSOLE', '00 KEYS', 'error', null);
+        setLcd('SOURCE ERROR — SEE CONSOLE', '', 'error', null);
       } else {
-        setLcd('OFFLINE · PREVIEW ONLY', defaultCounter(), 'normal', null);
+        setLcd('OFFLINE', defaultCounter(), 'normal', null);
       }
       return;
     }
     if (s.source.error) {
-      setLcd('SOURCE ERROR — SEE CONSOLE', '00 KEYS', 'error', null);
+      setLcd('SOURCE ERROR — SEE CONSOLE', '', 'error', null);
       return;
     }
     const target = formatProfileCode(s.selectedProfile);
@@ -147,7 +147,7 @@ export function createController(store) {
     if (s.busy !== null) return;
     if (!kb || s.connection !== 'connected') {
       logger.warn(`${label}: keyboard not connected`);
-      setLcd('OFFLINE · PREVIEW ONLY', defaultCounter(), 'normal', null);
+      setLcd('OFFLINE', defaultCounter(), 'normal', null);
       return;
     }
     store.setState({ busy: label });
@@ -369,7 +369,7 @@ export function createController(store) {
           return;
         }
         logger.error('Connection request failed', err);
-        setLcd('CONNECT FAILED — SEE CONSOLE', '87 KEYS', 'error', null);
+        setLcd('CONNECT FAILED — SEE CONSOLE', '', 'error', null);
       }
     },
 
@@ -404,7 +404,7 @@ export function createController(store) {
         store.setState({ activeProfile: active, optionsOpen: false });
         setLcd(
           `ACTIVE · PROFILE ${formatProfileCode(active)}`,
-          '87 KEYS',
+          '',
           'accent',
           null,
         );
@@ -562,7 +562,7 @@ export function createController(store) {
       } catch (err) {
         if (seq !== sourceSeq) return;
         logger.error(`Failed to parse "${handle.name}"`, err);
-        setLcd('INVALID JSON — SEE CONSOLE', '00 KEYS', 'error', null);
+        setLcd('INVALID JSON — SEE CONSOLE', '', 'error', null);
       }
     },
 
@@ -632,27 +632,22 @@ export function createController(store) {
         const code = formatProfileCode(profile);
         await runDeviceAction('Apply key-press file', async () => {
           if (!kb) return;
-          setLcd(`WRITING P${code} KEY-PRESS…`, '87 KEYS', 'accent', 0.5);
+          setLcd(`WRITING P${code} KEY-PRESS…`, '', 'accent', 0.5);
           const result = await kb.saveProfile(profile, colors);
           if (!result.exact) {
             logger.warn(
               `Key-press bank mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`,
             );
-            setLcd('MISMATCH — SEE CONSOLE', '87 KEYS', 'error', null);
+            setLcd('MISMATCH — SEE CONSOLE', '', 'error', null);
           } else {
             logger.info(`Applied key-press file "${fileName}" to P${code}`);
-            setLcd(
-              `SAVED · ${fileName.toUpperCase()}`,
-              '87 KEYS',
-              'accent',
-              null,
-            );
+            setLcd(`SAVED · ${fileName.toUpperCase()}`, '', 'accent', null);
           }
         });
       } catch (err) {
         if (isAbortError(err)) return;
         logger.error('Failed to load key-press file', err);
-        setLcd('INVALID JSON — SEE CONSOLE', '87 KEYS', 'error', null);
+        setLcd('INVALID JSON — SEE CONSOLE', '', 'error', null);
       }
     },
 
@@ -673,7 +668,7 @@ export function createController(store) {
       const { keypressMode, reactive, delayMs } = s.uploadOptions;
 
       if (!frames.length) {
-        setLcd('NO SOURCE LOADED', '00 KEYS', 'error', null);
+        setLcd('NO SOURCE LOADED', '', 'error', null);
         return;
       }
       if (frames.length > 255) {
@@ -756,19 +751,19 @@ export function createController(store) {
         rgb = parseColor(s.keypressColor);
       } catch (err) {
         logger.error('Invalid keypress color', err);
-        setLcd('INVALID COLOUR', '87 KEYS', 'error', null);
+        setLcd('INVALID COLOUR', '', 'error', null);
         return;
       }
 
       await runDeviceAction('Apply key-press', async () => {
         if (!kb) return;
-        setLcd(`WRITING P${code} KEY-PRESS…`, '87 KEYS', 'accent', 0.4);
+        setLcd(`WRITING P${code} KEY-PRESS…`, '', 'accent', 0.4);
         const result = await kb.saveProfile(profile, uniformColors(rgb));
         if (!result.exact) {
           logger.warn(
             `Key-press mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`,
           );
-          setLcd('MISMATCH — SEE CONSOLE', '87 KEYS', 'error', null);
+          setLcd('MISMATCH — SEE CONSOLE', '', 'error', null);
           return;
         }
         await kb.reactive(profile, s.keypressReactive);
@@ -777,7 +772,7 @@ export function createController(store) {
         logger.info(
           `P${code} key-press set to ${hexColor(rgb)}, reactive ${s.keypressReactive ? 'on' : 'off'}`,
         );
-        setLcd(`SAVED · P${code} KEY-PRESS`, '87 KEYS', 'accent', null);
+        setLcd(`SAVED · P${code} KEY-PRESS`, '', 'accent', null);
       });
     },
   };

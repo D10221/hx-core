@@ -250,31 +250,19 @@ select:focus-visible {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-.state-badge {
-  display: inline-flex;
-  align-items: center;
-  height: 26px;
-  padding: 0 9px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
   color: var(--ink-muted);
-  text-transform: uppercase;
-  white-space: nowrap;
+  transition: color var(--snap);
 }
 
-.state-badge[data-state="connected"] {
-  border-color: var(--accent);
+.band-top[data-state="connecting"] .wordmark {
+  color: var(--ink);
+}
+
+.band-top[data-state="connected"] .wordmark {
   color: var(--accent);
 }
 
-.state-badge[data-state="unsupported"] {
-  border-color: var(--danger);
+.band-top[data-state="unsupported"] .wordmark {
   color: var(--danger);
 }
 
@@ -389,6 +377,10 @@ select:focus-visible {
   width: 140px;
 }
 
+.band-top[data-state="connected"] .btn-connect {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 /* Band 2: Stage Header Strip (44px fixed) ---------------------------- */
 
 .band-stage-bar {
@@ -964,12 +956,6 @@ select:focus-visible {
   .wordmark {
     font-size: 15px;
     letter-spacing: 0.1em;
-  }
-
-  .state-badge {
-    height: 22px;
-    padding: 0 6px;
-    font-size: 11px;
   }
 
   .profile-slot {

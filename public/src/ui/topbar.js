@@ -4,12 +4,12 @@ import { formatBrightnessPercent } from '../state/store.js';
 import { qs, qsa, setDisabled, setText } from './dom.js';
 
 /**
- * Band 1: wordmark, connection state badge, 01/02/03 switcher, brightness, theme, connect.
+ * Band 1: wordmark, 01/02/03 switcher, brightness, theme, connect.
  * @param {ReturnType<typeof import('../state/store.js').createStore>} store
  * @param {ReturnType<typeof import('../services/controller.js').createController>} actions
  */
 export function mountTopbar(store, actions) {
-  const connBadge = qs('#connBadge');
+  const topBar = qs('#topBar');
   const profileBtns = /** @type {HTMLButtonElement[]} */ (qsa('.profile-slot'));
   const brightControl = qs('#brightControl');
   const brightLabel = qs('#brightnessLabel');
@@ -42,17 +42,7 @@ export function mountTopbar(store, actions) {
     state => {
       document.documentElement.dataset.theme = state.theme;
       setText(themeBtn, state.theme === 'dark' ? 'LIGHT' : 'DARK');
-
-      const badgeText =
-        state.connection === 'connected'
-          ? 'CONNECTED'
-          : state.connection === 'connecting'
-            ? 'CONNECTING'
-            : state.connection === 'unsupported'
-              ? 'UNSUPPORTED'
-              : 'OFFLINE';
-      connBadge.setAttribute('data-state', state.connection);
-      setText(connBadge, badgeText);
+      topBar.setAttribute('data-state', state.connection);
 
       for (const btn of profileBtns) {
         const id = Number(btn.dataset.profile);

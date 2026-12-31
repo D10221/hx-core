@@ -47,9 +47,9 @@ export function createInitialState({
     },
     lcd: {
       message: hidSupported
-        ? 'OFFLINE · PREVIEW ONLY'
+        ? 'OFFLINE'
         : 'USE CHROME OR EDGE OVER LOCALHOST OR HTTPS',
-      counter: '87 KEYS',
+      counter: '',
       tone: hidSupported ? 'normal' : 'error',
       progress: null,
     },
