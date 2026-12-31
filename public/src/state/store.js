@@ -6,7 +6,7 @@
  * @returns {import('../types/domain.js').AppState}
  */
 export function createInitialState({
-  theme = 'dark',
+  theme = 'auto',
   fsSupported = false,
   hidSupported = true,
 } = {}) {

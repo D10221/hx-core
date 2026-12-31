@@ -50,7 +50,7 @@ export type DeckTab = 'upload' | 'keypress';
 export type SourceKind = 'pattern' | 'file';
 export type PatternName = 'solid' | 'breathe' | 'gradient';
 export type KeypressMode = 'match' | 'clear' | 'keep';
-export type Theme = 'dark' | 'light';
+export type Theme = 'auto' | 'dark' | 'light';
 export type ConnectionStatus =
   'offline' | 'connecting' | 'connected' | 'unsupported';
 export type LcdTone = 'normal' | 'accent' | 'error';

@@ -30,23 +30,17 @@ import { logger } from './logger.js';
 const THEME_KEY = 'hx-core-theme';
 
 /**
- * Detect initial theme preference (saved choice -> system preference -> dark).
+ * Detect initial theme preference (saved choice -> auto).
  * @returns {import('../types/domain.js').Theme}
  */
 export function loadInitialTheme() {
   try {
     const saved = localStorage.getItem(THEME_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
+    if (saved === 'auto' || saved === 'light' || saved === 'dark') return saved;
   } catch {
     // ignore storage errors
   }
-  if (
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-color-scheme: light)').matches
-  ) {
-    return 'light';
-  }
-  return 'dark';
+  return 'auto';
 }
 
 /**
@@ -340,14 +334,15 @@ export function createController(store) {
       syncIdleLcd();
     },
 
-    toggleTheme() {
-      const next = store.getState().theme === 'dark' ? 'light' : 'dark';
+    /** @param {import('../types/domain.js').Theme} theme */
+    setTheme(theme) {
+      if (theme !== 'auto' && theme !== 'dark' && theme !== 'light') return;
       try {
-        localStorage.setItem(THEME_KEY, next);
+        localStorage.setItem(THEME_KEY, theme);
       } catch {
         // ignore
       }
-      store.setState({ theme: next });
+      store.setState({ theme });
     },
 
     async toggleConnection() {

@@ -4,7 +4,7 @@ import { formatBrightnessPercent } from '../state/store.js';
 import { qs, qsa, setDisabled, setText } from './dom.js';
 
 /**
- * Band 1: wordmark, 01/02/03 switcher, brightness, theme, connect.
+ * Band 1: wordmark, 01/02/03 switcher, brightness, connect.
  * @param {ReturnType<typeof import('../state/store.js').createStore>} store
  * @param {ReturnType<typeof import('../services/controller.js').createController>} actions
  */
@@ -14,7 +14,6 @@ export function mountTopbar(store, actions) {
   const brightControl = qs('#brightControl');
   const brightLabel = qs('#brightnessLabel');
   const brightRange = /** @type {HTMLInputElement} */ (qs('#brightnessRange'));
-  const themeBtn = /** @type {HTMLButtonElement} */ (qs('#themeBtn'));
   const connectBtn = /** @type {HTMLButtonElement} */ (qs('#connectBtn'));
 
   for (const btn of profileBtns) {
@@ -33,15 +32,12 @@ export function mountTopbar(store, actions) {
     void actions.commitBrightness(Number(brightRange.value));
   });
 
-  themeBtn.addEventListener('click', () => actions.toggleTheme());
   connectBtn.addEventListener('click', () => {
     void actions.toggleConnection();
   });
 
   return store.subscribe(
     state => {
-      document.documentElement.dataset.theme = state.theme;
-      setText(themeBtn, state.theme === 'dark' ? 'LIGHT' : 'DARK');
       topBar.setAttribute('data-state', state.connection);
 
       for (const btn of profileBtns) {

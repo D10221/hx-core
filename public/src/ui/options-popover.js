@@ -19,6 +19,9 @@ export function mountOptionsPopover(store, actions) {
   const delayInput = /** @type {HTMLInputElement} */ (
     qs('#uploadDelayInput', popover)
   );
+  const themeBtns = /** @type {HTMLButtonElement[]} */ (
+    qsa('[data-theme-option]', popover)
+  );
   const deviceInfoLine = qs('#deviceInfoLine', popover);
 
   closeBtn.addEventListener('click', () => actions.setOptionsOpen(false));
@@ -49,11 +52,40 @@ export function mountOptionsPopover(store, actions) {
     actions.updateUploadOptions({ delayMs: ms });
   });
 
+  const systemLight = window.matchMedia?.('(prefers-color-scheme: light)');
+  /** @param {import('../types/domain.js').Theme} mode */
+  function applyTheme(mode) {
+    const effective =
+      mode === 'auto' ? (systemLight?.matches ? 'light' : 'dark') : mode;
+    document.documentElement.dataset.theme = effective;
+  }
+
+  for (const btn of themeBtns) {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.themeOption;
+      if (mode === 'auto' || mode === 'dark' || mode === 'light') {
+        actions.setTheme(mode);
+      }
+    });
+  }
+
+  systemLight?.addEventListener('change', () => {
+    if (store.getState().theme === 'auto') applyTheme('auto');
+  });
+
   return store.subscribe(
     state => {
+      applyTheme(state.theme);
       const open = state.optionsOpen;
       popover.classList.toggle('is-open', open);
       popover.setAttribute('aria-hidden', open ? 'false' : 'true');
+
+      for (const btn of themeBtns) {
+        btn.setAttribute(
+          'aria-pressed',
+          btn.dataset.themeOption === state.theme ? 'true' : 'false',
+        );
+      }
 
       for (const btn of kpModeBtns) {
         btn.setAttribute(

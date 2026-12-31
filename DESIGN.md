@@ -16,7 +16,7 @@ HX-CORE is an industrial, retro-modern hardware instrument interface for configu
 ### Do's and Don'ts
 
 - **Do** keep the 5-band cockpit layout at fixed, identical coordinates across all states and themes. Unavailable controls dim in place rather than disappearing or reflowing.
-- **Do** communicate state with solid inverse fills, crisp `2px` bottom underline bars, and uppercase labels (`CONNECTED`, `OFFLINE`, `ACTIVE`, `READY`).
+- **Do** communicate state with solid inverse fills, crisp `2px` bottom underline bars, tinted wordmark/button borders via `#topBar[data-state]`, and uppercase labels (`OFFLINE`, `READY · P03 ACTIVE`).
 - **Don't** use status dots (no green, red, or pulsing dots anywhere).
 - **Don't** include an activity log panel, console card, or diagnostic feed on screen.
 - **Don't** display cryptic technical strings (`0xFF13`, USB VID/PIDs, raw byte counts, hex histograms, or variant codes).
@@ -137,13 +137,13 @@ typography:
 
 The cockpit uses a fixed-proportion 5-band vertical stack centered inside the desktop viewport on a `4px` base grid:
 
-1. **Top Instrument Bar (`56px`):** Left `HX-CORE` wordmark, center 3-slot profile switcher (`01 | 02 | 03`), right brightness stepper, theme toggle, and fixed-width `CONNECT` / `DISCONNECT` button.
-2. **Stage Header Strip (`44px`):** Left `KEYBOARD` / `SOURCE` toggle, right `READ`, `FILES ▸`, `OPTIONS ▸`.
+1. **Top Instrument Bar:** Left `HX-CORE` wordmark (colored by connection state: muted offline, ink connecting, accent connected, danger unsupported), center 3-slot profile switcher (`01 | 02 | 03`), right brightness slider and fixed-width `CONNECT` / `DISCONNECT` button (accent border + text when connected). No separate status badge or theme toggle.
+2. **Stage Header Strip:** Left current source label, right `ACTIVATE P03` (or `P03 ACTIVE`), and sharp `16px` inline SVG line-icon buttons for `FILES` (folder) and `OPTIONS` (sliders) with `aria-label`/`title`.
 3. **87-Key TKL Keyboard Stage:** Recessed matte well housing the full 87-key tenkeyless layout at fixed aspect ratio.
-4. **Single-line LCD Readout Bar (`40px`):** Recessed well with monospace status left, tabular counter right, and an embedded `2px` hairline progress bar along the bottom edge.
-5. **Fixed Control Deck (`132px` in `styles/tokens.css`, `124px` in Stitch mock):** Left (~70%) 3 mode tabs (`UPLOAD`, `KEY-PRESS`, `LIVE`) sharing a fixed-height well; right (~30%) fixed-width primary action button.
+4. **Single-line LCD Readout Bar:** Recessed well with monospace status left (`OFFLINE`, `READY · P03 ACTIVE`), contextual readout right (hovered key `KEY ESC · #000000` or multi-frame counter `FRAME 01 / 36`, empty when idle), and an embedded `2px` hairline progress bar along the bottom edge.
+5. **Fixed Control Deck:** Left mode tabs (`UPLOAD`, `KEY-PRESS`) sharing a fixed-height well; right fixed-width primary action button.
 
-Overlays (`FILES` slide-over drawer at `360px` width and `OPTIONS` floating popover) layer cleanly above the cockpit without shifting any underlying band.
+Overlays (`FILES` and `OPTIONS` slide-over drawers) layer cleanly above the cockpit without shifting any underlying band. `OPTIONS` houses upload defaults, a 3-way `THEME` segmented control (`AUTO | DARK | LIGHT` with live OS tracking in `AUTO`), device info, and a bottom-anchored `v0.2.0` / `SOURCE ↗` footer.
 
 ```yaml
 spacing:
@@ -201,7 +201,7 @@ motion:
 ## Voice & Content Strategy
 
 - **Tone:** Terse, factual, instrument-grade. No marketing fluff, no conversational filler, no exclamation marks.
-- **Capitalisation:** Uppercase with slight tracking (`0.08em`–`0.1em`) for all hardware controls, mode tabs, status labels, and LCD readouts (`READY · SOURCE PREVIEW`, `OFFLINE · CONNECT TO READ PROFILES`). Sentence case only for quiet footnotes and file names (`coding.json`).
+- **Capitalisation:** Uppercase with slight tracking (`0.08em`–`0.1em`) for all hardware controls, mode tabs, status labels, and LCD readouts (`OFFLINE`, `READY · P03 ACTIVE`, `KEY ESC · #000000`). Sentence case only for quiet footnotes and file names (`coding.json`).
 - **Labels & Numbers:** Action buttons use concise verb-target phrases (`UPLOAD TO P03`, `START LIVE`, `OPEN FOLDER`). Counters and metrics use zero-padded tabular figures (`01 / 36`, `08.0 S`, `80%`).
 
 ## Stitch Reference Screens
