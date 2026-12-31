@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-import { selectActivateButton } from '../state/store.js';
+import { formatProfileCode, selectActivateButton } from '../state/store.js';
 import { qs, setDisabled, setText } from './dom.js';
 
 /**
@@ -30,8 +30,17 @@ export function mountStageBar(store, actions) {
       setText(stageSourceLabel, label);
 
       const activate = selectActivateButton(state);
+      const code = formatProfileCode(state.selectedProfile);
+      const isActive =
+        state.connection === 'connected' &&
+        state.activeProfile === state.selectedProfile;
+      const activateHint = isActive
+        ? `Profile ${code} is active`
+        : `Activate profile ${code} on keyboard`;
       setText(activateBtn, activate.label);
       setDisabled(activateBtn, activate.disabled);
+      activateBtn.title = activateHint;
+      activateBtn.setAttribute('aria-label', activateHint);
 
       filesBtn.setAttribute(
         'aria-expanded',

@@ -41,7 +41,7 @@ test('selectors reflect profile, busy, tab, activate, and preview frames', () =>
   assert.equal(canRunDeviceAction(state), false);
   assert.equal(selectPrimaryActionLabel(state), 'UPLOAD TO P03');
   assert.deepEqual(selectActivateButton(state), {
-    label: 'ACTIVATE P03',
+    label: 'ACTIVATE',
     disabled: true,
   });
 
@@ -58,11 +58,11 @@ test('selectors reflect profile, busy, tab, activate, and preview frames', () =>
     'APPLY TO P02',
   );
   assert.deepEqual(selectActivateButton(connected), {
-    label: 'ACTIVATE P02',
+    label: 'ACTIVATE',
     disabled: false,
   });
   assert.deepEqual(selectActivateButton({ ...connected, selectedProfile: 1 }), {
-    label: 'P01 ACTIVE',
+    label: 'ACTIVATE',
     disabled: true,
   });
 

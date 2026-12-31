@@ -236,41 +236,15 @@ select:focus-visible {
   border-bottom: 1px solid var(--border);
 }
 
-.brand-group {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.wordmark {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--ink-muted);
-  transition: color var(--snap);
-}
-
-.band-top[data-state="connecting"] .wordmark {
-  color: var(--ink);
-}
-
-.band-top[data-state="connected"] .wordmark {
-  color: var(--accent);
-}
-
-.band-top[data-state="unsupported"] .wordmark {
-  color: var(--danger);
-}
-
 /* Profile switcher: inverse fill = selected, 2px bottom bar = active */
 .profile-switcher {
   display: inline-flex;
   align-items: stretch;
   gap: 6px;
+}
+
+#activateProfileBtn {
+  align-self: center;
 }
 
 .profile-slot {
@@ -344,6 +318,13 @@ select:focus-visible {
   opacity: 0.36;
 }
 
+.bright-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
 .bright-label {
   font-family: var(--font-mono);
   font-size: 13px;
@@ -351,8 +332,7 @@ select:focus-visible {
   letter-spacing: 0.04em;
   color: var(--ink-muted);
   white-space: nowrap;
-  min-width: 96px;
-  text-align: right;
+  min-width: 4ch;
   font-variant-numeric: tabular-nums;
 }
 
@@ -984,15 +964,6 @@ select:focus-visible {
   .band-top {
     padding: 0 14px;
     gap: 10px;
-  }
-
-  .brand-group {
-    gap: 8px;
-  }
-
-  .wordmark {
-    font-size: 15px;
-    letter-spacing: 0.1em;
   }
 
   .profile-slot {
