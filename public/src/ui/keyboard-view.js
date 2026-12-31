@@ -96,13 +96,14 @@ export function mountKeyboardView(store, actions) {
       paint(selectDisplayFrame(state, animIndex));
 
       const shouldAnimate =
+        state.deckTab === 'upload' &&
         state.source.frames.length > 1 &&
         !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
       if (shouldAnimate && timer === null) {
         timer = window.setInterval(() => {
           const cur = store.getState();
-          if (cur.source.frames.length <= 1) {
+          if (cur.deckTab !== 'upload' || cur.source.frames.length <= 1) {
             stopAnim();
             return;
           }

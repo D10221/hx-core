@@ -1,103 +1,273 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 identityapproved
 
+import { TKL_KEY_BY_NAME, TKL_KEYS } from '../data/tkl-layout.js';
 import { ProtocolError } from './codec.js';
-import { normalizeColors, parseColor, uniformColors } from './color.js';
+import { hexColor, parseColor, uniformColors } from './color.js';
 import { NLEDS } from './constants.js';
 
 /**
- * Parse a single frame object (`{ all }`, `{ colors }`) or color array.
- * @param {unknown} frame
- * @returns {import('../types/domain.js').Frame}
+ * Return true if `value` is a non-null plain object (not an array).
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
  */
-export function parseFrameColors(frame) {
-  if (frame && typeof frame === 'object' && !Array.isArray(frame)) {
-    const obj = /** @type {Record<string, unknown>} */ (frame);
-    if ('all' in obj) return uniformColors(parseColor(obj.all));
-    if ('colors' in obj) return normalizeColors(obj.colors);
-    throw new ProtocolError('frame object must have "all" or "colors"');
-  }
-  if (Array.isArray(frame)) return normalizeColors(frame);
-  throw new ProtocolError(
-    'frame must be an array or an object with "all"/"colors"',
-  );
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
 /**
- * Parse any preset shape hxoctkl accepts: a preset object with "frames",
- * a bare list of frames of [r,g,b] triples, or a single frame of triples.
+ * Parse a key-map object (`{ base?, keys? }`) into a 94-LED frame.
+ * Any omitted key defaults to `base`, or `#000000` (off) if `base` is absent.
+ * @param {unknown} value
+ * @returns {import('../types/domain.js').Frame}
+ */
+export function parseKeyMap(value) {
+  if (!isPlainObject(value)) {
+    throw new ProtocolError('frame must be an object with "keys" or "base"');
+  }
+  const hasBase = 'base' in value && value.base !== undefined;
+  const hasKeys = 'keys' in value && value.keys !== undefined;
+  if (!hasBase && !hasKeys) {
+    throw new ProtocolError('frame must have "keys" or "base"');
+  }
+
+  const baseColor = hasBase ? parseColor(value.base) : /** @type {import('../types/domain.js').RGB} */ ([0, 0, 0]);
+  const frame = uniformColors(baseColor);
+
+  if (hasKeys) {
+    if (!isPlainObject(value.keys)) {
+      throw new ProtocolError('"keys" must be an object mapping key names to hex colours');
+    }
+    for (const [keyName, colorVal] of Object.entries(value.keys)) {
+      const key = TKL_KEY_BY_NAME.get(keyName);
+      if (!key) {
+        throw new ProtocolError(`unknown key ${JSON.stringify(keyName)}`);
+      }
+      frame[key.index] = parseColor(colorVal);
+    }
+  }
+
+  return frame;
+}
+
+/**
+ * Parse a human-friendly profile JSON object:
+ * `{ name?, description?, reactive?, base?, keys?, frames?, keypress? }`.
+ * Anything omitted defaults to off (`#000000` / `reactive: false`).
  * @param {unknown} data
  * @returns {import('../types/domain.js').ParsedPreset}
  */
 export function parsePreset(data) {
-  if (!data || typeof data !== 'object') {
-    throw new ProtocolError('preset JSON must be an object or array');
+  if (!isPlainObject(data)) {
+    throw new ProtocolError('preset JSON must be an object');
   }
 
-  /** @type {unknown[]} */
-  let rawFrames;
+  const name = typeof data.name === 'string' ? data.name : null;
+  const description =
+    typeof data.description === 'string' ? data.description : null;
+
+  let reactive = false;
+  if ('reactive' in data && data.reactive !== undefined) {
+    if (typeof data.reactive !== 'boolean') {
+      throw new ProtocolError('"reactive" must be a boolean');
+    }
+    reactive = data.reactive;
+  }
+
+  const hasFrames = 'frames' in data && data.frames !== undefined;
+  const hasStatic =
+    ('keys' in data && data.keys !== undefined) ||
+    ('base' in data && data.base !== undefined);
+
+  if (hasFrames && hasStatic) {
+    throw new ProtocolError(
+      'preset JSON cannot have both "frames" and top-level "keys"/"base"',
+    );
+  }
+
+  /** @type {import('../types/domain.js').Frame[]} */
+  let frames;
+  if (hasFrames) {
+    if (!Array.isArray(data.frames) || data.frames.length === 0) {
+      throw new ProtocolError('"frames" must be a non-empty array');
+    }
+    frames = data.frames.map(parseKeyMap);
+  } else if (hasStatic) {
+    frames = [parseKeyMap(data)];
+  } else {
+    throw new ProtocolError('preset JSON must have "keys", "base", or "frames"');
+  }
+
   /** @type {import('../types/domain.js').Frame | null} */
   let keypress = null;
-  let name = null;
-  let description = null;
-
-  if (Array.isArray(data)) {
-    if (data.length === 0) throw new ProtocolError('preset has no frames');
-    const first = data[0];
-    if (first && typeof first === 'object' && !Array.isArray(first)) {
-      rawFrames = data;
-    } else if (
-      Array.isArray(first) &&
-      first.length > 0 &&
-      (Array.isArray(first[0]) || typeof first[0] === 'string')
-    ) {
-      rawFrames = data;
+  if ('keypress' in data && data.keypress !== undefined && data.keypress !== null) {
+    if (typeof data.keypress === 'string') {
+      keypress = uniformColors(parseColor(data.keypress));
+    } else if (isPlainObject(data.keypress)) {
+      keypress = parseKeyMap(data.keypress);
     } else {
-      rawFrames = [data];
+      throw new ProtocolError(
+        '"keypress" must be a hex colour string or a { base?, keys? } object',
+      );
     }
-  } else {
-    const obj = /** @type {Record<string, unknown>} */ (data);
-    if (Array.isArray(obj.frames)) {
-      rawFrames = obj.frames;
-    } else if ('all' in obj || 'colors' in obj) {
-      rawFrames = [obj];
-    } else {
-      throw new ProtocolError('preset JSON has no "frames" list');
-    }
-    if (obj.keypress != null) {
-      keypress = parseFrameColors(obj.keypress);
-    }
-    if (typeof obj.name === 'string') name = obj.name;
-    if (typeof obj.description === 'string') description = obj.description;
   }
 
-  if (!rawFrames.length) throw new ProtocolError('preset has no frames');
-  const frames = rawFrames.map(parseFrameColors);
-
-  return { name, description, frames, keypress };
+  return { name, description, frames, keypress, reactive };
 }
 
 /**
- * Parse a per-key key-press JSON file (either `{ keypress }` or a raw frame).
+ * Parse a key-press color layer from a preset file (reading its `keypress`
+ * field if present, otherwise its top-level `keys`/`base` map).
  * @param {unknown} data
  * @returns {import('../types/domain.js').Frame}
  */
 export function parseKeypressFile(data) {
-  if (
-    data &&
-    typeof data === 'object' &&
-    !Array.isArray(data) &&
-    'keypress' in data
-  ) {
-    return parseFrameColors(
-      /** @type {Record<string, unknown>} */ (data).keypress,
-    );
+  if (!isPlainObject(data)) {
+    throw new ProtocolError('key-press JSON must be an object');
   }
-  return parseFrameColors(data);
+  if (
+    'keypress' in data &&
+    data.keypress !== undefined &&
+    data.keypress !== null
+  ) {
+    if (typeof data.keypress === 'string') {
+      return uniformColors(parseColor(data.keypress));
+    }
+    return parseKeyMap(data.keypress);
+  }
+  return parseKeyMap(data);
 }
 
 /**
- * Generate solid / breathe / gradient frames matching the CLI tool.
+ * Convert a 94-LED frame into an explicit row-ordered map of all 87 key names
+ * to lowercase `#rrggbb` hex strings.
+ * @param {import('../types/domain.js').Frame} frame
+ * @returns {Record<string, string>}
+ */
+export function frameToKeyMap(frame) {
+  /** @type {Record<string, string>} */
+  const keys = {};
+  for (const key of TKL_KEYS) {
+    keys[key.name] = hexColor(frame[key.index] ?? [0, 0, 0]);
+  }
+  return keys;
+}
+
+/**
+ * Serialize a profile into the explicit, human-friendly JSON shape.
+ * All 87 keys are written in physical row order.
+ * @param {{
+ *   name?: string | null,
+ *   frames: import('../types/domain.js').Frame[],
+ *   keypress?: import('../types/domain.js').Frame | null,
+ *   reactive?: boolean,
+ * }} preset
+ * @returns {Record<string, unknown>}
+ */
+export function serializePreset({
+  name = null,
+  frames,
+  keypress = null,
+  reactive = false,
+}) {
+  if (!frames.length) {
+    throw new ProtocolError('cannot serialize a preset with no frames');
+  }
+
+  /** @type {Record<string, unknown>} */
+  const out = {};
+  if (name) out.name = name;
+  out.reactive = Boolean(reactive);
+
+  if (frames.length === 1) {
+    out.keys = frameToKeyMap(frames[0]);
+  } else {
+    out.frames = frames.map(frame => ({ keys: frameToKeyMap(frame) }));
+  }
+
+  if (keypress) {
+    const kpKeys = frameToKeyMap(keypress);
+    const values = Object.values(kpKeys);
+    const first = values[0];
+    const allSame = values.every(v => v === first);
+    if (!allSame) {
+      out.keypress = { keys: kpKeys };
+    } else if (first !== '#000000') {
+      out.keypress = first;
+    }
+  }
+
+  return out;
+}
+
+/**
+ * Format a 94-LED frame as a pretty-printed JSON object literal with all 87
+ * keys in exact physical row order (avoiding JS's integer-key hoisting of `0`–`9`).
+ * @param {import('../types/domain.js').Frame} frame
+ * @param {string} indent
+ * @returns {string}
+ */
+function formatKeysBlock(frame, indent) {
+  const inner = `${indent}  `;
+  const lines = TKL_KEYS.map(
+    key =>
+      `${inner}${JSON.stringify(key.name)}: ${JSON.stringify(hexColor(frame[key.index] ?? [0, 0, 0]))}`,
+  );
+  return `{\n${lines.join(',\n')}\n${indent}}`;
+}
+
+/**
+ * Format a preset as pretty-printed JSON with all 87 keys in physical row order.
+ * @param {{
+ *   name?: string | null,
+ *   frames: import('../types/domain.js').Frame[],
+ *   keypress?: import('../types/domain.js').Frame | null,
+ *   reactive?: boolean,
+ * }} preset
+ * @returns {string}
+ */
+export function formatPresetJson({
+  name = null,
+  frames,
+  keypress = null,
+  reactive = false,
+}) {
+  if (!frames.length) {
+    throw new ProtocolError('cannot serialize a preset with no frames');
+  }
+
+  /** @type {string[]} */
+  const fields = [];
+  if (name) fields.push(`  "name": ${JSON.stringify(name)}`);
+  fields.push(`  "reactive": ${Boolean(reactive)}`);
+
+  if (frames.length === 1) {
+    fields.push(`  "keys": ${formatKeysBlock(frames[0], '  ')}`);
+  } else {
+    const frameBlocks = frames.map(
+      frame => `    {\n      "keys": ${formatKeysBlock(frame, '      ')}\n    }`,
+    );
+    fields.push(`  "frames": [\n${frameBlocks.join(',\n')}\n  ]`);
+  }
+
+  if (keypress) {
+    const kpKeys = frameToKeyMap(keypress);
+    const values = Object.values(kpKeys);
+    const first = values[0];
+    const allSame = values.every(v => v === first);
+    if (!allSame) {
+      fields.push(
+        `  "keypress": {\n    "keys": ${formatKeysBlock(keypress, '    ')}\n  }`,
+      );
+    } else if (first !== '#000000') {
+      fields.push(`  "keypress": ${JSON.stringify(first)}`);
+    }
+  }
+
+  return `{\n${fields.join(',\n')}\n}\n`;
+}
+
+/**
+ * Generate solid / breathe / gradient frames.
  * `pattern` is "solid:RRGGBB", "breathe:RRGGBB" or "gradient:RRGGBB".
  * @param {string} pattern
  * @param {number} [frames]

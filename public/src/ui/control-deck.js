@@ -33,7 +33,7 @@ function bindColorPair(colorInput, hexInput, onChange) {
 }
 
 /**
- * Band 5: Fixed-height control deck (UPLOAD / KEY-PRESS) + fixed primary CTA.
+ * Band 5: Fixed-height control deck (UPLOAD / KEY-PRESS) + single fixed UPLOAD CTA.
  * @param {ReturnType<typeof import('../state/store.js').createStore>} store
  * @param {ReturnType<typeof import('../services/controller.js').createController>} actions
  */
@@ -164,23 +164,20 @@ export function mountControlDeck(store, actions) {
       }
       reactiveOnBtn.setAttribute(
         'aria-pressed',
-        state.keypressReactive ? 'true' : 'false',
+        state.source.reactive ? 'true' : 'false',
       );
       reactiveOffBtn.setAttribute(
         'aria-pressed',
-        !state.keypressReactive ? 'true' : 'false',
+        !state.source.reactive ? 'true' : 'false',
       );
 
       const canAct = canRunDeviceAction(state);
-      setDisabled(loadKeypressFileBtn, !canAct || !state.files.supported);
+      setDisabled(loadKeypressFileBtn, !state.files.supported);
       setDisabled(quickOpenFileBtn, !state.files.supported);
       setDisabled(primaryBtn, !canAct);
       const code = formatProfileCode(state.selectedProfile);
-      const primaryHint =
-        state.deckTab === 'keypress'
-          ? `Apply key-press settings to profile ${code}`
-          : `Upload animation to profile ${code}`;
-      setText(primaryBtn, selectPrimaryActionLabel(state));
+      const primaryHint = `Upload profile to slot ${code}`;
+      setText(primaryBtn, selectPrimaryActionLabel());
       primaryBtn.title = primaryHint;
       primaryBtn.setAttribute('aria-label', primaryHint);
     },

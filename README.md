@@ -8,11 +8,9 @@ A barely tested, WIP, minimal WebHID browser controller for the **HyperX Alloy O
 
 - Reads device info, active profile (`01–03`), and brightness, and lets you switch the active onboard slot directly from the stage bar (`ACTIVATE P01`–`P03`).
 
-- Previews your current pattern or local `.json` file.
+- Previews your current pattern or preset from local `.json` file.
 
-- (_WIP_) Uploads generated patterns (`solid`, `breathe`, `gradient`) or local `.json` files to onboard slots `01–03`, silently verifying the key-press bank write under the hood.
-
-- Configures per-profile key-press layer and reactive fade-to-black behavior.
+- (_WIP_) Uploads generated patterns (`solid`, `breathe`, `gradient`) or local `.json` files to onboard slots `01–03` in a single atomic upload (main lighting, reactive fade, and key-press layer), silently verifying the key-press bank write under the hood.
 
 - Diagnostics (USB info, byte counts, histograms, stack traces) are sent to the browser console (F12 if you want to see them).
 

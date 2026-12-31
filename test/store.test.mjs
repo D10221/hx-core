@@ -39,7 +39,7 @@ test('selectors reflect profile, busy, tab, activate, and preview frames', () =>
   assert.equal(formatBrightnessPercent(0), '0%');
   assert.equal(formatBrightnessPercent(255), '100%');
   assert.equal(canRunDeviceAction(state), false);
-  assert.equal(selectPrimaryActionLabel(state), 'UPLOAD');
+  assert.equal(selectPrimaryActionLabel(), 'UPLOAD');
   assert.deepEqual(selectActivateButton(state), {
     label: 'ACTIVATE',
     disabled: true,
@@ -53,10 +53,6 @@ test('selectors reflect profile, busy, tab, activate, and preview frames', () =>
   };
   assert.equal(canRunDeviceAction(connected), true);
   assert.equal(canRunDeviceAction({ ...connected, busy: 'upload' }), false);
-  assert.equal(
-    selectPrimaryActionLabel({ ...connected, deckTab: 'keypress' }),
-    'APPLY',
-  );
   assert.deepEqual(selectActivateButton(connected), {
     label: 'ACTIVATE',
     disabled: false,
@@ -68,11 +64,17 @@ test('selectors reflect profile, busy, tab, activate, and preview frames', () =>
 
   const srcA = uniformColors([100, 0, 0]);
   const srcB = uniformColors([0, 0, 200]);
+  const kp = uniformColors([0, 255, 0]);
   const withData = {
     ...connected,
-    source: { ...connected.source, frames: [srcA, srcB] },
+    source: { ...connected.source, frames: [srcA, srcB], keypress: kp },
   };
   assert.equal(selectDisplayFrame(withData, 0), srcA);
   assert.equal(selectDisplayFrame(withData, 1), srcB);
   assert.equal(selectDisplayFrame(withData, 2), srcA);
+  assert.equal(
+    selectDisplayFrame({ ...withData, deckTab: 'keypress' }, 0),
+    kp,
+  );
+  assert.equal(selectPrimaryActionLabel(), 'UPLOAD');
 });

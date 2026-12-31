@@ -2,25 +2,30 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { TKL_KEYS } from '../public/src/data/tkl-layout.js';
+import { TKL_KEY_BY_NAME, TKL_KEYS } from '../public/src/data/tkl-layout.js';
 import {
   BUFLEN,
   brightest,
   DEAD_LEDS,
+  formatPresetJson,
+  frameToKeyMap,
   generatePattern,
   histogram,
   NLEDS,
   ProtocolError,
   pack,
   parseColor,
+  parseKeyMap,
   parseKeypressFile,
   parsePreset,
+  serializePreset,
   uniformColors,
   unpack,
 } from '../public/src/protocol/index.js';
 
-test('TKL geometry covers exactly the 87 live LEDs', () => {
+test('TKL geometry covers exactly the 87 live LEDs with unique lowercase names', () => {
   assert.equal(TKL_KEYS.length, 87);
+  assert.equal(TKL_KEY_BY_NAME.size, 87);
   assert.equal(NLEDS - DEAD_LEDS.size, 87);
   const seen = new Set();
   for (const key of TKL_KEYS) {
@@ -33,8 +38,13 @@ test('TKL geometry covers exactly the 87 live LEDs', () => {
       `dead LED ${key.index} should not appear`,
     );
     assert.ok(!seen.has(key.index), `duplicate index ${key.index}`);
+    assert.equal(key.name, key.name.toLowerCase(), `key ${key.name} not lowercase`);
     seen.add(key.index);
   }
+  assert.ok(TKL_KEY_BY_NAME.has('lshift'));
+  assert.ok(TKL_KEY_BY_NAME.has('rshift'));
+  assert.ok(TKL_KEY_BY_NAME.has('/'));
+  assert.ok(TKL_KEY_BY_NAME.has('\\'));
 });
 
 test('pack / unpack uses the GRB plane packing', () => {
@@ -96,62 +106,134 @@ test('parseColor accepts strings and triples, rejects junk', () => {
   assert.throws(() => parseColor([1, 2]), ProtocolError);
 });
 
-test('parsePreset and parseKeypressFile support all accepted shapes', () => {
-  const full = parsePreset({
-    name: 'Test preset',
-    description: 'inline fixture',
-    frames: [{ all: '#a3f02e' }, { colors: ['#112233', [4, 5, 6]] }],
-    keypress: { all: '#222222' },
+test('parsePreset parses explicit key maps, defaults omitted fields to off, and rejects invalid shapes', () => {
+  const escIdx = TKL_KEY_BY_NAME.get('esc').index;
+  const wIdx = TKL_KEY_BY_NAME.get('w').index;
+  const lshiftIdx = TKL_KEY_BY_NAME.get('lshift').index;
+  const bslashIdx = TKL_KEY_BY_NAME.get('\\').index;
+  const slashIdx = TKL_KEY_BY_NAME.get('/').index;
+  const spaceIdx = TKL_KEY_BY_NAME.get('space').index;
+
+  const staticPreset = parsePreset({
+    name: 'coding',
+    description: 'explicit test',
+    reactive: true,
+    base: '#102030',
+    keys: {
+      esc: '#ff0000',
+      w: '#a3f02e',
+      lshift: '#112233',
+      '\\': '#445566',
+      '/': '#778899',
+    },
+    keypress: '#222222',
   });
-  assert.equal(full.name, 'Test preset');
-  assert.equal(full.description, 'inline fixture');
-  assert.equal(full.frames.length, 2);
-  assert.deepEqual(full.frames[0][0], [0xa3, 0xf0, 0x2e]);
-  assert.deepEqual(full.frames[1][0], [0x11, 0x22, 0x33]);
-  assert.deepEqual(full.frames[1][1], [4, 5, 6]);
-  assert.deepEqual(full.frames[1][93], [0, 0, 0]);
-  assert.deepEqual(full.keypress[0], [0x22, 0x22, 0x22]);
+  assert.equal(staticPreset.name, 'coding');
+  assert.equal(staticPreset.description, 'explicit test');
+  assert.equal(staticPreset.reactive, true);
+  assert.equal(staticPreset.frames.length, 1);
+  assert.deepEqual(staticPreset.frames[0][escIdx], [0xff, 0x00, 0x00]);
+  assert.deepEqual(staticPreset.frames[0][wIdx], [0xa3, 0xf0, 0x2e]);
+  assert.deepEqual(staticPreset.frames[0][lshiftIdx], [0x11, 0x22, 0x33]);
+  assert.deepEqual(staticPreset.frames[0][bslashIdx], [0x44, 0x55, 0x66]);
+  assert.deepEqual(staticPreset.frames[0][slashIdx], [0x77, 0x88, 0x99]);
+  assert.deepEqual(staticPreset.frames[0][spaceIdx], [0x10, 0x20, 0x30]);
+  assert.deepEqual(staticPreset.keypress[0], [0x22, 0x22, 0x22]);
 
-  const singleObj = parsePreset({ all: '#102030' });
-  assert.equal(singleObj.frames.length, 1);
-  assert.deepEqual(singleObj.frames[0][93], [0x10, 0x20, 0x30]);
+  // Omitted base, keypress, and reactive default to off
+  const minimal = parsePreset({ keys: { esc: '#abcdef' } });
+  assert.equal(minimal.reactive, false);
+  assert.equal(minimal.keypress, null);
+  assert.deepEqual(minimal.frames[0][escIdx], [0xab, 0xcd, 0xef]);
+  assert.deepEqual(minimal.frames[0][spaceIdx], [0, 0, 0]);
 
-  const bareFrames = [
-    [[1, 2, 3]],
-    [
-      [4, 5, 6],
-      [7, 8, 9],
-    ],
-  ];
-  const parsed = parsePreset(bareFrames);
-  assert.equal(parsed.frames.length, 2);
-  assert.deepEqual(parsed.frames[0][0], [1, 2, 3]);
-  assert.deepEqual(parsed.frames[0][93], [0, 0, 0]);
+  // Per-key keypress map + multi-frame animation
+  const multi = parsePreset({
+    frames: [{ base: '#010203' }, { keys: { w: '#040506' } }],
+    keypress: { keys: { esc: '#ff00ff' } },
+  });
+  assert.equal(multi.frames.length, 2);
+  assert.deepEqual(multi.frames[0][spaceIdx], [1, 2, 3]);
+  assert.deepEqual(multi.frames[1][wIdx], [4, 5, 6]);
+  assert.deepEqual(multi.frames[1][spaceIdx], [0, 0, 0]);
+  assert.deepEqual(multi.keypress[escIdx], [0xff, 0x00, 0xff]);
+  assert.deepEqual(multi.keypress[spaceIdx], [0, 0, 0]);
 
-  const single = parsePreset([[10, 20, 30]]);
-  assert.equal(single.frames.length, 1);
-  assert.deepEqual(single.frames[0][0], [10, 20, 30]);
-
-  const hexFrames = parsePreset([
-    Array.from({ length: NLEDS }, () => '#ff0000'),
-    Array.from({ length: NLEDS }, () => '#0000ff'),
-  ]);
-  assert.equal(hexFrames.frames.length, 2);
-  assert.deepEqual(hexFrames.frames[0][0], [255, 0, 0]);
-  assert.deepEqual(hexFrames.frames[1][93], [0, 0, 255]);
-
-  const singleHex = parsePreset(Array.from({ length: NLEDS }, () => '#00ff00'));
-  assert.equal(singleHex.frames.length, 1);
-  assert.deepEqual(singleHex.frames[0][0], [0, 255, 0]);
-
-  const kpWrapped = parseKeypressFile({ keypress: { all: '#ffffff' } });
-  assert.deepEqual(kpWrapped[0], [255, 255, 255]);
-  const kpArray = parseKeypressFile(uniformColors([12, 34, 56]));
-  assert.equal(kpArray.length, NLEDS);
-  assert.deepEqual(kpArray[0], [12, 34, 56]);
-
+  // Reject legacy arrays, unknown keys, conflicting keys+frames, bad types
+  assert.throws(() => parsePreset([[10, 20, 30]]), ProtocolError);
+  assert.throws(() => parsePreset({ keys: { bogus: '#ff0000' } }), ProtocolError);
+  assert.throws(() => parsePreset({ keys: { ESC: '#ff0000' } }), ProtocolError);
+  assert.throws(
+    () => parsePreset({ keys: { esc: '#ff0000' }, frames: [{ base: '#000000' }] }),
+    ProtocolError,
+  );
+  assert.throws(() => parsePreset({ keys: {}, reactive: 'yes' }), ProtocolError);
   assert.throws(() => parsePreset({ nope: true }), ProtocolError);
   assert.throws(() => parsePreset([]), ProtocolError);
+  assert.throws(() => parseKeyMap({}), ProtocolError);
+
+  // parseKeypressFile reads keypress field when present, else top-level keys/base
+  const kpFromField = parseKeypressFile({
+    keys: { esc: '#111111' },
+    keypress: '#a3f02e',
+  });
+  assert.deepEqual(kpFromField[escIdx], [0xa3, 0xf0, 0x2e]);
+  const kpFromTop = parseKeypressFile({ keys: { esc: '#112233' } });
+  assert.deepEqual(kpFromTop[escIdx], [0x11, 0x22, 0x33]);
+  assert.deepEqual(kpFromTop[spaceIdx], [0, 0, 0]);
+});
+
+test('serializePreset writes all 87 keys in row order and round-trips through parsePreset', () => {
+  const escIdx = TKL_KEY_BY_NAME.get('esc').index;
+  const frame = uniformColors([0x10, 0x20, 0x30]);
+  frame[escIdx] = [0xff, 0x00, 0x00];
+
+  const kp = uniformColors([0xa3, 0xf0, 0x2e]);
+  const serialized = serializePreset({
+    name: 'desk',
+    frames: [frame],
+    keypress: kp,
+    reactive: true,
+  });
+
+  assert.equal(serialized.name, 'desk');
+  assert.equal(serialized.reactive, true);
+  assert.equal(serialized.keypress, '#a3f02e');
+  const keysObj = /** @type {Record<string, string>} */ (serialized.keys);
+  assert.equal(Object.keys(keysObj).length, 87);
+  for (const key of TKL_KEYS) {
+    assert.ok(key.name in keysObj, `missing key ${key.name}`);
+  }
+  assert.equal(keysObj.esc, '#ff0000');
+  assert.equal(keysObj.space, '#102030');
+
+  const jsonText = formatPresetJson({
+    name: 'desk',
+    frames: [frame],
+    keypress: kp,
+    reactive: true,
+  });
+  const keyMatches = [...jsonText.matchAll(/^    "([^"]+)": "#[0-9a-f]{6}"/gm)].map(
+    m => JSON.parse(`"${m[1]}"`),
+  );
+  assert.deepEqual(
+    keyMatches,
+    TKL_KEYS.map(k => k.name),
+  );
+
+  const roundTripped = parsePreset(JSON.parse(jsonText));
+  assert.equal(roundTripped.name, 'desk');
+  assert.equal(roundTripped.reactive, true);
+  assert.deepEqual(frameToKeyMap(roundTripped.frames[0]), keysObj);
+  assert.deepEqual(roundTripped.keypress[escIdx], [0xa3, 0xf0, 0x2e]);
+
+  // All-black keypress is omitted when serializing
+  const noKp = serializePreset({
+    frames: [frame],
+    keypress: uniformColors([0, 0, 0]),
+    reactive: false,
+  });
+  assert.equal('keypress' in noKp, false);
 });
 
 test('histogram and brightest', () => {

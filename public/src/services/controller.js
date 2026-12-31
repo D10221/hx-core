@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 import {
+  brightest,
+  formatPresetJson,
   generatePattern,
   hex,
   hexColor,
@@ -92,6 +94,9 @@ export function createController(store) {
    */
   function defaultCounter() {
     const s = store.getState();
+    if (s.deckTab === 'keypress') {
+      return 'KEY-PRESS LAYER';
+    }
     if (s.source.frames.length > 1) {
       const total = String(s.source.frames.length).padStart(2, '0');
       return `FRAME 01 / ${total}`;
@@ -163,18 +168,10 @@ export function createController(store) {
     /** @type {import('../types/domain.js').ProfileId} */
     const activeProfile =
       active === 1 || active === 2 || active === 3 ? active : 1;
-    let reactive = store.getState().keypressReactive;
-    try {
-      const cfg = await kb.readConfig(store.getState().selectedProfile);
-      reactive = cfg[12] !== 0x00;
-    } catch (err) {
-      logger.debug('Could not read config for reactive state', err);
-    }
     store.setState({
       deviceInfo: info,
       activeProfile,
       brightness,
-      keypressReactive: reactive,
     });
     logger.info(
       `Connected device: ${info.name} | FW ${info.firmware} | variant 0x${hex(info.variant)} | active P0${activeProfile} | brightness ${brightness}/255`,
@@ -252,7 +249,6 @@ export function createController(store) {
           ...prev.source,
           kind: 'pattern',
           frames,
-          keypress: null,
           label: `${patternName.toUpperCase()} ${patternColor.toUpperCase()}`,
           error: null,
           fileName: null,
@@ -266,7 +262,6 @@ export function createController(store) {
         source: {
           ...prev.source,
           frames: [],
-          keypress: null,
           label: '',
           error: msg,
         },
@@ -275,23 +270,23 @@ export function createController(store) {
   }
 
   /**
-   * Build the JSON payload representing the current source or selected bank.
+   * Build the JSON payload representing the current source.
    * @returns {{ suggestedName: string, data: unknown }}
    */
   function buildSavePayload() {
     const s = store.getState();
     const code = formatProfileCode(s.selectedProfile);
     if (s.source.frames.length) {
-      /** @type {Record<string, unknown>} */
-      const payload = {
+      const data = formatPresetJson({
         name: s.source.label || `profile-${code}`,
         frames: s.source.frames,
-      };
-      if (s.source.keypress) payload.keypress = s.source.keypress;
+        keypress: s.source.keypress,
+        reactive: s.source.reactive,
+      });
       return {
         suggestedName:
           s.files.activeFileName || s.source.fileName || `profile-${code}.json`,
-        data: payload,
+        data,
       };
     }
     throw new Error('Nothing loaded to save');
@@ -371,20 +366,6 @@ export function createController(store) {
     /** @param {import('../types/domain.js').ProfileId} profile */
     selectProfile(profile) {
       store.setState({ selectedProfile: profile, hoverText: null });
-      if (
-        kb &&
-        store.getState().connection === 'connected' &&
-        store.getState().busy === null
-      ) {
-        void kb
-          .readConfig(profile)
-          .then(cfg => {
-            if (store.getState().selectedProfile === profile) {
-              store.setState({ keypressReactive: cfg[12] !== 0x00 });
-            }
-          })
-          .catch(err => logger.debug('Config read skipped', err));
-      }
       syncIdleLcd();
     },
 
@@ -482,12 +463,49 @@ export function createController(store) {
 
     /** @param {string} hexVal */
     setKeypressColor(hexVal) {
-      store.setState({ keypressColor: hexVal });
+      const rgb = parseColor(hexVal);
+      const isOff = rgb[0] === 0 && rgb[1] === 0 && rgb[2] === 0;
+      store.setState(prev => ({
+        keypressColor: hexColor(rgb),
+        source: {
+          ...prev.source,
+          keypress: isOff ? null : uniformColors(rgb),
+        },
+        files: { ...prev.files, dirty: true },
+      }));
     },
 
     /** @param {boolean} enabled */
     setKeypressReactive(enabled) {
-      store.setState({ keypressReactive: enabled });
+      store.setState(prev => ({
+        source: { ...prev.source, reactive: enabled },
+        files: { ...prev.files, dirty: true },
+      }));
+    },
+
+    async loadKeypressFromFile() {
+      try {
+        const handle = await pickJsonFile();
+        if (!handle) return;
+        const { colors, fileName } = await loadKeypressFromHandle(handle);
+        const swatch = hexColor(brightest([colors]));
+        store.setState(prev => ({
+          keypressColor: swatch,
+          source: { ...prev.source, keypress: colors },
+          files: { ...prev.files, dirty: true },
+        }));
+        logger.info(`Loaded key-press layer from "${fileName}"`);
+        setLcd(
+          `KEY-PRESS · ${fileName.toUpperCase()}`,
+          defaultCounter(),
+          'accent',
+          null,
+        );
+      } catch (err) {
+        if (isAbortError(err)) return;
+        logger.error('Failed to load key-press file', err);
+        setLcd('INVALID JSON — SEE CONSOLE', defaultCounter(), 'error', null);
+      }
     },
 
     async openFile() {
@@ -532,12 +550,17 @@ export function createController(store) {
       try {
         const parsed = await loadPresetFromHandle(handle);
         if (seq !== sourceSeq) return;
+        const kpSwatch = parsed.keypress
+          ? hexColor(brightest([parsed.keypress]))
+          : '#000000';
         store.setState(prev => ({
+          keypressColor: kpSwatch,
           source: {
             ...prev.source,
             kind: 'file',
             frames: parsed.frames,
             keypress: parsed.keypress,
+            reactive: parsed.reactive,
             label: parsed.name || parsed.fileName,
             fileName: parsed.fileName,
             error: null,
@@ -618,40 +641,7 @@ export function createController(store) {
       }
     },
 
-    async loadKeypressFromFile() {
-      try {
-        const handle = await pickJsonFile();
-        if (!handle) return;
-        const { colors, fileName } = await loadKeypressFromHandle(handle);
-        const profile = store.getState().selectedProfile;
-        const code = formatProfileCode(profile);
-        await runDeviceAction('Apply key-press file', async () => {
-          if (!kb) return;
-          setLcd(`WRITING P${code} KEY-PRESS…`, '', 'accent', 0.5);
-          const result = await kb.saveProfile(profile, colors);
-          if (!result.exact) {
-            logger.warn(
-              `Key-press bank mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`,
-            );
-            setLcd('MISMATCH — SEE CONSOLE', '', 'error', null);
-          } else {
-            logger.info(`Applied key-press file "${fileName}" to P${code}`);
-            setLcd(`SAVED · ${fileName.toUpperCase()}`, '', 'accent', null);
-          }
-        });
-      } catch (err) {
-        if (isAbortError(err)) return;
-        logger.error('Failed to load key-press file', err);
-        setLcd('INVALID JSON — SEE CONSOLE', '', 'error', null);
-      }
-    },
-
     async runPrimaryAction() {
-      const s = store.getState();
-      if (s.deckTab === 'keypress') {
-        await actions.applyKeypressSettings();
-        return;
-      }
       await actions.uploadSource();
     },
 
@@ -659,8 +649,8 @@ export function createController(store) {
       const s = store.getState();
       const profile = s.selectedProfile;
       const code = formatProfileCode(profile);
-      const { frames, keypress } = s.source;
-      const { keypressMode, reactive, delayMs } = s.uploadOptions;
+      const { frames, keypress, reactive } = s.source;
+      const { delayMs } = s.uploadOptions;
 
       if (!frames.length) {
         setLcd('NO SOURCE LOADED', '', 'error', null);
@@ -694,80 +684,35 @@ export function createController(store) {
           },
         });
         logger.info(
-          `Uploaded ${frames.length} frame(s) to P${code}, peak ${hexColor(peak)}`,
+          `Uploaded ${frames.length} frame(s) to P${code}, peak ${hexColor(peak)}, reactive ${reactive ? 'on' : 'off'}`,
         );
 
-        /** @type {import('../types/domain.js').Frame | null} */
-        let kpColors = null;
-        if (keypressMode === 'match') {
-          kpColors = keypress ?? uniformColors(peak);
-        } else if (keypressMode === 'clear') {
-          kpColors = uniformColors([0, 0, 0]);
-        }
-
-        if (kpColors) {
-          setLcd(
-            `WRITING P${code} KEY-PRESS…`,
-            `${total} / ${total}`,
-            'accent',
-            1,
+        const kpColors = keypress ?? uniformColors([0, 0, 0]);
+        setLcd(
+          `WRITING P${code} KEY-PRESS…`,
+          `${total} / ${total}`,
+          'accent',
+          1,
+        );
+        const result = await kb.saveProfile(profile, kpColors);
+        if (!result.exact) {
+          logger.warn(
+            `Key-press mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`,
           );
-          const result = await kb.saveProfile(profile, kpColors);
-          if (!result.exact) {
-            logger.warn(
-              `Key-press mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`,
-            );
-          } else {
-            logger.info(
-              `Key-press layer updated on P${code} (exact read-back)`,
-            );
-          }
         } else {
-          logger.info(`Key-press layer left unchanged on P${code}`);
+          logger.info(
+            `Key-press layer updated on P${code} (${keypress ? 'from file' : 'off'}, exact read-back)`,
+          );
         }
 
         await kb.setActiveProfile(profile);
-        store.setState({ activeProfile: profile, keypressReactive: reactive });
+        store.setState({ activeProfile: profile });
         setLcd(
           `SAVED TO P${code}`,
           `FRAME ${total} / ${total}`,
           'accent',
           null,
         );
-      });
-    },
-
-    async applyKeypressSettings() {
-      const s = store.getState();
-      const profile = s.selectedProfile;
-      const code = formatProfileCode(profile);
-      let rgb;
-      try {
-        rgb = parseColor(s.keypressColor);
-      } catch (err) {
-        logger.error('Invalid keypress color', err);
-        setLcd('INVALID COLOUR', '', 'error', null);
-        return;
-      }
-
-      await runDeviceAction('Apply key-press', async () => {
-        if (!kb) return;
-        setLcd(`WRITING P${code} KEY-PRESS…`, '', 'accent', 0.4);
-        const result = await kb.saveProfile(profile, uniformColors(rgb));
-        if (!result.exact) {
-          logger.warn(
-            `Key-press mismatch: ${countMismatchedBytes(result.want, result.got)} bytes differ`,
-          );
-          setLcd('MISMATCH — SEE CONSOLE', '', 'error', null);
-          return;
-        }
-        await kb.reactive(profile, s.keypressReactive);
-        await kb.setActiveProfile(profile);
-        store.setState({ activeProfile: profile });
-        logger.info(
-          `P${code} key-press set to ${hexColor(rgb)}, reactive ${s.keypressReactive ? 'on' : 'off'}`,
-        );
-        setLcd(`SAVED · P${code} KEY-PRESS`, '', 'accent', null);
       });
     },
   };

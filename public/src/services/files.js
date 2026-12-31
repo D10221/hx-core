@@ -109,7 +109,7 @@ export async function loadPresetFromHandle(fileHandle) {
 }
 
 /**
- * Read and validate a per-key key-press JSON file from a handle.
+ * Read and validate a per-key key-press layer from a JSON file handle.
  * @param {FileSystemFileHandle} fileHandle
  * @returns {Promise<{ colors: import('../types/domain.js').Frame, fileName: string }>}
  */
@@ -119,13 +119,16 @@ export async function loadKeypressFromHandle(fileHandle) {
 }
 
 /**
- * Write JSON content directly back to an existing FileSystemFileHandle.
+ * Write JSON content (pre-formatted string or object) directly back to an
+ * existing FileSystemFileHandle.
  * @param {FileSystemFileHandle} fileHandle
  * @param {unknown} data
  */
 export async function writeJsonToHandle(fileHandle, data) {
   const writable = await fileHandle.createWritable();
-  await writable.write(`${JSON.stringify(data, null, 2)}\n`);
+  const text =
+    typeof data === 'string' ? data : `${JSON.stringify(data, null, 2)}\n`;
+  await writable.write(text);
   await writable.close();
 }
 

@@ -25,17 +25,15 @@ export function createInitialState({
       patternFrames: 1,
       frames: [],
       keypress: null,
+      reactive: false,
       label: '',
       error: null,
       fileName: null,
     },
+    keypressColor: '#000000',
     uploadOptions: {
-      keypressMode: 'match',
-      reactive: true,
       delayMs: 0,
     },
-    keypressColor: '#000000',
-    keypressReactive: true,
     files: {
       supported: fsSupported,
       folderName: null,
@@ -136,11 +134,10 @@ export function canRunDeviceAction(state) {
 
 /**
  * Derive the primary action button label for the fixed control deck.
- * @param {import('../types/domain.js').AppState} state
  * @returns {string}
  */
-export function selectPrimaryActionLabel(state) {
-  return state.deckTab === 'keypress' ? 'APPLY' : 'UPLOAD';
+export function selectPrimaryActionLabel() {
+  return 'UPLOAD';
 }
 
 /**
@@ -165,6 +162,9 @@ export function selectActivateButton(state) {
  * @returns {import('../types/domain.js').Frame | null}
  */
 export function selectDisplayFrame(state, animIndex = 0) {
+  if (state.deckTab === 'keypress') {
+    return state.source.keypress;
+  }
   if (!state.source.frames.length) return null;
   return state.source.frames[animIndex % state.source.frames.length];
 }

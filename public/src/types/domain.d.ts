@@ -10,6 +10,7 @@ export interface ParsedPreset {
   description: string | null;
   frames: Frame[];
   keypress: Frame | null;
+  reactive: boolean;
 }
 
 /** Device metadata returned by CMD_INFO (0x10). */
@@ -49,7 +50,6 @@ export type ProfileId = 1 | 2 | 3;
 export type DeckTab = 'upload' | 'keypress';
 export type SourceKind = 'pattern' | 'file';
 export type PatternName = 'solid' | 'breathe' | 'gradient';
-export type KeypressMode = 'match' | 'clear' | 'keep';
 export type Theme = 'auto' | 'dark' | 'light';
 export type ConnectionStatus =
   'offline' | 'connecting' | 'connected' | 'unsupported';
@@ -62,6 +62,7 @@ export interface SourceState {
   patternFrames: number;
   frames: Frame[];
   keypress: Frame | null;
+  reactive: boolean;
   label: string;
   error: string | null;
   fileName: string | null;
@@ -83,8 +84,6 @@ export interface FilesState {
 }
 
 export interface UploadOptionsState {
-  keypressMode: KeypressMode;
-  reactive: boolean;
   delayMs: number;
 }
 
@@ -104,9 +103,8 @@ export interface AppState {
   brightness: number;
   deckTab: DeckTab;
   source: SourceState;
-  uploadOptions: UploadOptionsState;
   keypressColor: string;
-  keypressReactive: boolean;
+  uploadOptions: UploadOptionsState;
   files: FilesState;
   lcd: LcdState;
   hoverText: string | null;
