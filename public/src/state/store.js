@@ -140,11 +140,7 @@ export function canRunDeviceAction(state) {
  * @returns {string}
  */
 export function selectPrimaryActionLabel(state) {
-  const code = formatProfileCode(state.selectedProfile);
-  if (state.deckTab === 'keypress') {
-    return `APPLY TO P${code}`;
-  }
-  return `UPLOAD TO P${code}`;
+  return state.deckTab === 'keypress' ? 'APPLY' : 'UPLOAD';
 }
 
 /**

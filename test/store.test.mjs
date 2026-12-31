@@ -39,7 +39,7 @@ test('selectors reflect profile, busy, tab, activate, and preview frames', () =>
   assert.equal(formatBrightnessPercent(0), '0%');
   assert.equal(formatBrightnessPercent(255), '100%');
   assert.equal(canRunDeviceAction(state), false);
-  assert.equal(selectPrimaryActionLabel(state), 'UPLOAD TO P03');
+  assert.equal(selectPrimaryActionLabel(state), 'UPLOAD');
   assert.deepEqual(selectActivateButton(state), {
     label: 'ACTIVATE',
     disabled: true,
@@ -55,7 +55,7 @@ test('selectors reflect profile, busy, tab, activate, and preview frames', () =>
   assert.equal(canRunDeviceAction({ ...connected, busy: 'upload' }), false);
   assert.equal(
     selectPrimaryActionLabel({ ...connected, deckTab: 'keypress' }),
-    'APPLY TO P02',
+    'APPLY',
   );
   assert.deepEqual(selectActivateButton(connected), {
     label: 'ACTIVATE',
