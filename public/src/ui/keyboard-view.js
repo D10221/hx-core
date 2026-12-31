@@ -23,13 +23,14 @@ export function mountKeyboardView(store, actions) {
   /** @type {Map<number, { el: HTMLDivElement, name: string, colorHex: string }>} */
   const keyMap = new Map();
 
+  const gap = 4;
   for (const key of TKL_KEYS) {
     const el = document.createElement('div');
     el.className = 'keycap off';
-    el.style.left = `${((key.x - key.w / 2) / TKL_TOTAL_WIDTH) * 100}%`;
-    el.style.top = `${((key.row * TKL_ROW_STEP) / TKL_TOTAL_HEIGHT) * 100}%`;
-    el.style.width = `${(key.w / TKL_TOTAL_WIDTH) * 100}%`;
-    el.style.height = `${(1 / TKL_TOTAL_HEIGHT) * 100}%`;
+    el.style.left = `calc(${((key.x - key.w / 2) / TKL_TOTAL_WIDTH) * 100}% + ${gap / 2}px)`;
+    el.style.top = `calc(${((key.row * TKL_ROW_STEP) / TKL_TOTAL_HEIGHT) * 100}% + ${gap / 2}px)`;
+    el.style.width = `calc(${(key.w / TKL_TOTAL_WIDTH) * 100}% - ${gap}px)`;
+    el.style.height = `calc(${(1 / TKL_TOTAL_HEIGHT) * 100}% - ${gap}px)`;
     el.textContent = key.label;
     el.dataset.key = key.name;
 
