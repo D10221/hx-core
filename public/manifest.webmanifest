@@ -1,6 +1,6 @@
 {
-  "name": "HX-CORE — WebHID Keyboard Control",
-  "short_name": "HX-CORE",
+  "name": "HX Core",
+  "short_name": "Hx Core",
   "description": "WebHID configurator for the HyperX Alloy Origins Core.",
   "id": "./",
   "start_url": "./",
