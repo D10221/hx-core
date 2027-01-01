@@ -188,11 +188,12 @@ export class Keyboard {
   /**
    * Send one command and wait for the matching reply.
    * @param {number} command
-   * @param {{ index?: number, chunk?: number, length?: number, payload?: Uint8Array | ArrayBufferView | ArrayLike<number> | null, retries?: number }} [opts]
+   * @param {{ index?: number, chunk?: number, length?: number, payload?: Uint8Array | ArrayBufferView | ArrayLike<number> | null, retries?: number, strictMatch?: boolean }} [opts]
    * @returns {Promise<Uint8Array | null>}
    */
   async request(command, opts = {}) {
     const retries = opts.retries ?? this.retries;
+    const strictMatch = opts.strictMatch ?? false;
     for (let attempt = 0; attempt < retries; attempt++) {
       this.drain();
       await this.send(command, opts);
@@ -201,7 +202,7 @@ export class Keyboard {
         if (!rep) break;
         if (rep.length === 0) continue;
         if (rep[0] === (command & 0xff)) return rep;
-        if (!NOTIFY.has(rep[0])) return rep;
+        if (!strictMatch && !NOTIFY.has(rep[0])) return rep;
       }
     }
     return null;
@@ -321,6 +322,7 @@ export class Keyboard {
       const size = Math.min(CHUNK, BUFLEN - chunk * CHUNK);
       const rep = await this.request(CMD_READ_COLOR, {
         index: (profile << 4) | chunk,
+        strictMatch: true,
       });
       const st = status(rep);
       if (st !== null) {

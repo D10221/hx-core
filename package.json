@@ -7,6 +7,7 @@
   "description": "WebHID browser controller for the HyperX Alloy Origins Core (87-key TKL)",
   "scripts": {
     "dev": "npx --yes serve public -l tcp://127.0.0.1:3000",
+    "qa": "npx --yes serve . -l tcp://127.0.0.1:3001",
     "test": "node --test test/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "fmt": "biome format --write .",

@@ -113,6 +113,31 @@ test('Keyboard reactive toggles config byte 12 and verifies read-back', async ()
   await kb.close();
 });
 
+test('Keyboard.readProfile ignores stale ok replies from prior commands', async () => {
+  const dev = new MockKeyboard();
+  const colors = uniformColors([255, 64, 0]);
+  const bank = pack(colors);
+  dev.banks[3] = bank;
+  let injected = false;
+  const origHandle = dev.handle.bind(dev);
+  dev.handle = pkt => {
+    if (!injected && pkt[0] === CMD_READ_COLOR && (pkt[1] & 0x0f) === 0) {
+      injected = true;
+      return [
+        reply(0xa3, { length: 2, payload: [0xec, 0xac] }),
+        ...origHandle(pkt),
+      ];
+    }
+    return origHandle(pkt);
+  };
+  const kb = new Keyboard(dev, { timeoutMs: 30 });
+  await kb.open();
+  const got = await kb.readProfile(3);
+  assert.ok(injected);
+  assert.ok(bytesEqual(got, bank));
+  await kb.close();
+});
+
 test('Keyboard.saveProfile streams, commits and verifies the bank', async () => {
   const dev = new MockKeyboard();
   const kb = new Keyboard(dev, { timeoutMs: 30 });

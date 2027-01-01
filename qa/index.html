@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HX-CORE Hardware QA Runner</title>
+    <link rel="stylesheet" href="../public/styles/tokens.css" />
+    <link rel="stylesheet" href="./qa.css" />
+  </head>
+  <body>
+    <header class="qa-topbar">
+      <div class="qa-brand">
+        <span class="qa-title">HX-CORE</span>
+        <span class="qa-subtitle">HARDWARE QA</span>
+      </div>
+
+      <div class="qa-controls">
+        <button id="btn-connect" type="button" class="btn btn-primary">
+          Connect Keyboard
+        </button>
+
+        <label class="qa-field" for="select-slot">
+          <span>Test Slot</span>
+          <select id="select-slot">
+            <option value="1">P01</option>
+            <option value="2">P02</option>
+            <option value="3" selected>P03</option>
+          </select>
+        </label>
+
+        <button id="btn-open-matrix" type="button" class="btn">
+          Open Matrix
+        </button>
+        <button id="btn-save-matrix" type="button" class="btn btn-accent">
+          Save Matrix
+        </button>
+        <button id="btn-run-auto" type="button" class="btn">
+          Run Auto Tests
+        </button>
+        <button id="btn-abort" type="button" class="btn btn-danger" hidden>
+          Stop
+        </button>
+      </div>
+    </header>
+
+    <section class="qa-status-strip">
+      <div id="status-device" class="qa-status-item">
+        Device: <strong>Not connected</strong>
+      </div>
+      <div id="status-matrix" class="qa-status-item">
+        Matrix: <strong>Default (unsaved)</strong>
+      </div>
+      <div id="status-warning" class="qa-warning">
+        Upload and reactive tests overwrite the selected test slot&apos;s
+        onboard flash.
+      </div>
+    </section>
+
+    <main class="qa-main">
+      <div class="qa-table-wrap">
+        <table class="qa-table">
+          <thead>
+            <tr>
+              <th class="col-flow">Flow</th>
+              <th class="col-mode">Mode</th>
+              <th class="col-model" data-model-col="0951:16e6">
+                0951:16e6 (Kingston)
+              </th>
+              <th class="col-model" data-model-col="03f0:098f">
+                03f0:098f (HP)
+              </th>
+              <th class="col-actions">Actions</th>
+              <th class="col-notes">Notes</th>
+            </tr>
+          </thead>
+          <tbody id="qa-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <footer class="qa-footer">
+      <span id="qa-message">
+        Open docs/qa-report.html and connect a keyboard to
+        begin.
+      </span>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -41,3 +41,4 @@ Before finishing changes:
 1. Run `npm test` (and `npm run typecheck` when `tsc` is available).
 2. Keep tests self-contained using inline fixtures and `test/mocks/mock-keyboard.mjs` — never depend on external files outside this repo.
 3. Do not commit generated/scratch artifacts or modify Stitch assets without user confirmation.
+4. Keep suggested commit messages concise: a conventional-commit subject plus short scannable bullets (no details already in code or docs).
