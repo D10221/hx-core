@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
 // File System Access API only (Chromium). No IndexedDB, no bundled presets.
 
 import { parseKeypressFile, parsePreset } from '../protocol/index.js';

@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 import { TKL_KEY_BY_NAME, TKL_KEYS } from '../data/tkl-layout.js';
 import { ProtocolError } from './codec.js';
 import { hexColor, parseColor, uniformColors } from './color.js';

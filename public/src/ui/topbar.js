@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 import { formatBrightnessPercent } from '../state/store.js';
 import { qs, qsa, setDisabled, setText } from './dom.js';
 

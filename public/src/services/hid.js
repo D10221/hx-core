@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 import { DEVICE_IDS, VENDOR_USAGE_PAGE } from '../protocol/index.js';
 
 /** @type {HIDDeviceFilter[]} */

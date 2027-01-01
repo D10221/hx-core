@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { TKL_KEY_BY_NAME, TKL_KEYS } from '../public/src/data/tkl-layout.js';

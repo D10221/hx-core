@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 export const DEFAULT_SWATCHES = [
   '#000000',
   '#ffffff',

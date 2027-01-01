@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 import { Keyboard } from '../public/src/protocol/index.js';
 import {
   checkHidSupport,

@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 /**
  * Pure parser, updater, and serializer for docs/qa-report.html.
  * DOM-free so Node tests can import it directly.

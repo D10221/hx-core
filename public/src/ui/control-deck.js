@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 import { hexColor, parseColor } from '../protocol/index.js';
 import {
   canRunDeviceAction,

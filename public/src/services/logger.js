@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
 // Diagnostics live strictly in DevTools console to keep the UI clean.
 
 const PREFIX = '[hx-core]';

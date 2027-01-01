@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 import { formatProfileCode, selectActivateButton } from '../state/store.js';
 import { qs, setDisabled, setText } from './dom.js';
 

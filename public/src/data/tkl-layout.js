@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
 // Static 87-key ANSI TKL physical geometry for the HyperX Alloy Origins Core.
 // Maps hardware LED indices (0..93, excluding the 7 DEAD_LEDS) to keycap coordinates.
 // Derived from layout.json in hyperx-origins-core-tkl-rgb.
