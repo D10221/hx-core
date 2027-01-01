@@ -34,11 +34,15 @@ For user setup and hardware disclaimers, read [`README.md`](README.md).
 ```sh
 npm test        # Node test runner (node --test test/*.test.mjs)
 npm run typecheck  # tsc --noEmit (requires TypeScript installed)
+npm run lint    # lints with biome
+npm run lint:fix    # lints with biome and fixes errors
+npm run fmt  # format with biome
 ```
 
 Before finishing changes:
 
 1. Run `npm test` (and `npm run typecheck` when `tsc` is available).
 2. Keep tests self-contained using inline fixtures and `test/mocks/mock-keyboard.mjs` — never depend on external files outside this repo.
-3. Do not commit generated/scratch artifacts or modify Stitch assets without user confirmation.
-4. Keep suggested commit messages concise: a conventional-commit subject plus short scannable bullets (no details already in code or docs).
+3. Update [`ARCHITECTURE.md`](ARCHITECTURE.md) when changes diverge from documented modules, state shape, or data flow.
+4. Do not commit generated/scratch artifacts or modify Stitch assets without user confirmation.
+5. Keep suggested commit messages concise: a conventional-commit subject plus short scannable bullets (no details already in code or docs).
