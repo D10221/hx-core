@@ -1,4 +1,8 @@
-import { formatProfileCode, selectActivateButton } from '../state/store.js';
+import {
+  formatProfileCode,
+  selectActivateButton,
+  selectStageSourceLabel,
+} from '../state/store.js';
 import { qs, setDisabled, setText } from './dom.js';
 
 /**
@@ -22,10 +26,7 @@ export function mountStageBar(store, actions) {
 
   return store.subscribe(
     state => {
-      const label = state.source.fileName
-        ? state.source.fileName.toUpperCase()
-        : state.source.label || 'NO SOURCE';
-      setText(stageSourceLabel, label);
+      setText(stageSourceLabel, selectStageSourceLabel(state));
 
       const activate = selectActivateButton(state);
       const code = formatProfileCode(state.selectedProfile);

@@ -14,6 +14,7 @@ import {
   selectActiveSwatchColor,
   selectDisplayFrame,
   selectPrimaryActionLabel,
+  selectStageSourceLabel,
 } from '../public/src/state/store.js';
 
 test('store notifies subscribers on updates and supports unsubscribe', () => {
@@ -87,6 +88,43 @@ test('selectors reflect profile, busy, tab, activate, and preview frames', () =>
   assert.equal(
     isStagePaintable({ ...withData, deckTab: 'keypress', keypressAll: false }),
     true,
+  );
+
+  assert.equal(
+    selectStageSourceLabel({
+      ...state,
+      source: {
+        ...state.source,
+        label: 'my-hx-kyb',
+        fileName: 'sample-profile.json',
+      },
+    }),
+    'MY-HX-KYB',
+  );
+  assert.equal(
+    selectStageSourceLabel({
+      ...state,
+      source: {
+        ...state.source,
+        label: '   ',
+        fileName: 'sample-profile.json',
+      },
+    }),
+    'SAMPLE-PROFILE.JSON',
+  );
+  assert.equal(
+    selectStageSourceLabel({
+      ...state,
+      source: { ...state.source, label: 'SOLID #000000', fileName: null },
+    }),
+    'SOLID #000000',
+  );
+  assert.equal(
+    selectStageSourceLabel({
+      ...state,
+      source: { ...state.source, label: '', fileName: null },
+    }),
+    'NO SOURCE',
   );
 });
 

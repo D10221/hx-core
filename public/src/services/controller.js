@@ -896,7 +896,7 @@ export function createController(store) {
             frames: parsed.frames,
             keypress: parsed.keypress,
             reactive: parsed.reactive,
-            label: parsed.name || parsed.fileName,
+            label: parsed.name?.trim() || parsed.fileName,
             fileName: parsed.fileName,
             error: null,
           },

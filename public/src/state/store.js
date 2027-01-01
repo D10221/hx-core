@@ -157,6 +157,20 @@ export function selectPrimaryActionLabel() {
 }
 
 /**
+ * Derive the stage-bar source label: profile title (label) if available,
+ * falling back to the filename, or 'NO SOURCE'.
+ * @param {import('../types/domain.js').AppState} state
+ * @returns {string}
+ */
+export function selectStageSourceLabel(state) {
+  const title = state.source.label.trim();
+  if (title) return title.toUpperCase();
+  const fileName = state.source.fileName?.trim();
+  if (fileName) return fileName.toUpperCase();
+  return 'NO SOURCE';
+}
+
+/**
  * Derive the stage-bar activate button label and disabled state.
  * @param {import('../types/domain.js').AppState} state
  * @returns {{ label: string, disabled: boolean }}
