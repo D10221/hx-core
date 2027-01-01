@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 import {
   createController,
   loadInitialSwatches,
@@ -7,6 +5,7 @@ import {
 } from './services/controller.js';
 import { isFsAccessSupported } from './services/files.js';
 import { checkHidSupport } from './services/hid.js';
+import { logger } from './services/logger.js';
 import { createInitialState, createStore } from './state/store.js';
 import { mountControlDeck } from './ui/control-deck.js';
 import { mountFilesDrawer } from './ui/files-drawer.js';
@@ -53,3 +52,24 @@ document.addEventListener('keydown', event => {
 });
 
 void actions.boot();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const wasControlled = Boolean(navigator.serviceWorker.controller);
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('./sw.js')
+      .then(() => {
+        if (wasControlled) return;
+        return navigator.serviceWorker.ready.then(reg => {
+          const urls = performance
+            .getEntriesByType('resource')
+            .map(entry => entry.name)
+            .filter(url => new URL(url).origin === location.origin);
+          reg.active?.postMessage({ type: 'CACHE_URLS', urls });
+        });
+      })
+      .catch(err => {
+        logger.warn('Service worker registration failed', err);
+      });
+  });
+}
