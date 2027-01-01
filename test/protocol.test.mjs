@@ -38,7 +38,11 @@ test('TKL geometry covers exactly the 87 live LEDs with unique lowercase names',
       `dead LED ${key.index} should not appear`,
     );
     assert.ok(!seen.has(key.index), `duplicate index ${key.index}`);
-    assert.equal(key.name, key.name.toLowerCase(), `key ${key.name} not lowercase`);
+    assert.equal(
+      key.name,
+      key.name.toLowerCase(),
+      `key ${key.name} not lowercase`,
+    );
     seen.add(key.index);
   }
   assert.ok(TKL_KEY_BY_NAME.has('lshift'));
@@ -161,13 +165,20 @@ test('parsePreset parses explicit key maps, defaults omitted fields to off, and 
 
   // Reject legacy arrays, unknown keys, conflicting keys+frames, bad types
   assert.throws(() => parsePreset([[10, 20, 30]]), ProtocolError);
-  assert.throws(() => parsePreset({ keys: { bogus: '#ff0000' } }), ProtocolError);
-  assert.throws(() => parsePreset({ keys: { ESC: '#ff0000' } }), ProtocolError);
   assert.throws(
-    () => parsePreset({ keys: { esc: '#ff0000' }, frames: [{ base: '#000000' }] }),
+    () => parsePreset({ keys: { bogus: '#ff0000' } }),
     ProtocolError,
   );
-  assert.throws(() => parsePreset({ keys: {}, reactive: 'yes' }), ProtocolError);
+  assert.throws(() => parsePreset({ keys: { ESC: '#ff0000' } }), ProtocolError);
+  assert.throws(
+    () =>
+      parsePreset({ keys: { esc: '#ff0000' }, frames: [{ base: '#000000' }] }),
+    ProtocolError,
+  );
+  assert.throws(
+    () => parsePreset({ keys: {}, reactive: 'yes' }),
+    ProtocolError,
+  );
   assert.throws(() => parsePreset({ nope: true }), ProtocolError);
   assert.throws(() => parsePreset([]), ProtocolError);
   assert.throws(() => parseKeyMap({}), ProtocolError);
@@ -213,9 +224,9 @@ test('serializePreset writes all 87 keys in row order and round-trips through pa
     keypress: kp,
     reactive: true,
   });
-  const keyMatches = [...jsonText.matchAll(/^    "([^"]+)": "#[0-9a-f]{6}"/gm)].map(
-    m => JSON.parse(`"${m[1]}"`),
-  );
+  const keyMatches = [
+    ...jsonText.matchAll(/^ {4}"([^"]+)": "#[0-9a-f]{6}"/gm),
+  ].map(m => JSON.parse(`"${m[1]}"`));
   assert.deepEqual(
     keyMatches,
     TKL_KEYS.map(k => k.name),

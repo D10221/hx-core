@@ -43,7 +43,7 @@ export function isSupportedDevice(device) {
  * @returns {boolean}
  */
 export function hasVendorCollection(device) {
-  if (!device.collections || !device.collections.length) return true;
+  if (!device.collections?.length) return true;
   return device.collections.some(c => c.usagePage === VENDOR_USAGE_PAGE);
 }
 

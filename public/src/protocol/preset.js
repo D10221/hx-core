@@ -30,12 +30,16 @@ export function parseKeyMap(value) {
     throw new ProtocolError('frame must have "keys" or "base"');
   }
 
-  const baseColor = hasBase ? parseColor(value.base) : /** @type {import('../types/domain.js').RGB} */ ([0, 0, 0]);
+  const baseColor = hasBase
+    ? parseColor(value.base)
+    : /** @type {import('../types/domain.js').RGB} */ ([0, 0, 0]);
   const frame = uniformColors(baseColor);
 
   if (hasKeys) {
     if (!isPlainObject(value.keys)) {
-      throw new ProtocolError('"keys" must be an object mapping key names to hex colours');
+      throw new ProtocolError(
+        '"keys" must be an object mapping key names to hex colours',
+      );
     }
     for (const [keyName, colorVal] of Object.entries(value.keys)) {
       const key = TKL_KEY_BY_NAME.get(keyName);
@@ -94,12 +98,18 @@ export function parsePreset(data) {
   } else if (hasStatic) {
     frames = [parseKeyMap(data)];
   } else {
-    throw new ProtocolError('preset JSON must have "keys", "base", or "frames"');
+    throw new ProtocolError(
+      'preset JSON must have "keys", "base", or "frames"',
+    );
   }
 
   /** @type {import('../types/domain.js').Frame | null} */
   let keypress = null;
-  if ('keypress' in data && data.keypress !== undefined && data.keypress !== null) {
+  if (
+    'keypress' in data &&
+    data.keypress !== undefined &&
+    data.keypress !== null
+  ) {
     if (typeof data.keypress === 'string') {
       keypress = uniformColors(parseColor(data.keypress));
     } else if (isPlainObject(data.keypress)) {
@@ -244,7 +254,8 @@ export function formatPresetJson({
     fields.push(`  "keys": ${formatKeysBlock(frames[0], '  ')}`);
   } else {
     const frameBlocks = frames.map(
-      frame => `    {\n      "keys": ${formatKeysBlock(frame, '      ')}\n    }`,
+      frame =>
+        `    {\n      "keys": ${formatKeysBlock(frame, '      ')}\n    }`,
     );
     fields.push(`  "frames": [\n${frameBlocks.join(',\n')}\n  ]`);
   }

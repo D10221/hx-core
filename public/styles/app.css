@@ -42,10 +42,6 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-.hidden {
-  display: none !important;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -98,6 +94,11 @@ select:focus-visible {
     opacity var(--snap);
 }
 
+.btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
 .btn:hover:not(:disabled) {
   border-color: var(--border-strong);
   background: var(--surface-elevated);
@@ -105,11 +106,6 @@ select:focus-visible {
 
 .btn:active:not(:disabled) {
   transform: translateY(1px);
-}
-
-.btn:disabled {
-  opacity: 0.36;
-  cursor: not-allowed;
 }
 
 .btn-accent {
@@ -205,8 +201,8 @@ select:focus-visible {
 }
 
 .segmented
-  button:hover:not(:disabled):not([aria-pressed="true"]):not(
-    [aria-selected="true"]
+  button:hover:where(
+    :not(:disabled):not([aria-pressed="true"]):not([aria-selected="true"])
   ) {
   color: var(--ink);
 }
@@ -252,12 +248,12 @@ select:focus-visible {
   color: var(--accent);
 }
 
-:root[data-theme="light"] .band-top[data-state="connected"] .hx-logo {
-  color: var(--ink);
-}
-
 .band-top[data-state="unsupported"] .hx-logo {
   color: var(--danger);
+}
+
+:root[data-theme="light"] .band-top[data-state="connected"] .hx-logo {
+  color: var(--ink);
 }
 
 .hx-logo svg {
@@ -510,10 +506,6 @@ select:focus-visible {
   border-color: rgba(255, 255, 255, 0.16);
 }
 
-:root[data-theme="light"] .keycap:not(.off) {
-  border-color: rgba(0, 0, 0, 0.22);
-}
-
 .keycap:hover {
   border-color: var(--accent);
   z-index: 2;
@@ -521,6 +513,10 @@ select:focus-visible {
 
 .keyboard[data-paintable="true"] .keycap {
   cursor: pointer;
+}
+
+:root[data-theme="light"] .keycap:not(.off) {
+  border-color: rgba(0, 0, 0, 0.22);
 }
 
 .keyboard[data-paintable="true"] .keycap:active {
@@ -1213,11 +1209,17 @@ select:focus-visible {
   }
 }
 
+.hidden {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion override must beat all component transitions */
     transition-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion override must beat all component animations */
     animation-duration: 0.01ms !important;
   }
 }

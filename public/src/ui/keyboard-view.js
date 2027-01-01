@@ -83,7 +83,7 @@ export function mountKeyboardView(store, actions) {
   /** @param {import('../types/domain.js').Frame | null} frame */
   function paint(frame) {
     for (const [index, entry] of keyMap) {
-      const rgb = frame && frame[index] ? frame[index] : [0, 0, 0];
+      const rgb = frame?.[index] ? frame[index] : [0, 0, 0];
       const r = rgb[0] & 0xff;
       const g = rgb[1] & 0xff;
       const b = rgb[2] & 0xff;

@@ -14,6 +14,7 @@ Manual/semi-automated verification workflow for physical **HyperX Alloy Origins 
 ## How to Run
 
 1. Start the local server from the repo root:
+
    ```sh
    npm run qa
    ```
