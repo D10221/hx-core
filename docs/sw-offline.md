@@ -1,4 +1,4 @@
-# Test Offline
+# Test the offline service worker
 
 ```bash
 # 1. Install the local Certificate Authority (one-time setup)
@@ -16,3 +16,9 @@ npx --yes serve public --ssl-cert ./temp/localhost.pem --ssl-key ./temp/localhos
 - Stop the server.
 - Refresh the page — it should load as normal.
 - To clean up afterward, unregister the service worker in DevTools → **Application → Service Workers**.
+
+
+## Notes
+
+The service worker won't cache when served from http, this is by design. 
+It only caches when served from https, to prevent caching files while working in dev.
