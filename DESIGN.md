@@ -1,7 +1,7 @@
 ---
 
 name: "HX-CORE"
-description: "Minimal, industrial, retro-modern cockpit design system for the HX-CORE WebHID 87-key TKL keyboard configurator in Dark and Light themes."
+description: "Minimal, industrial, retro-modern design system for the HX-CORE WebHID 87-key TKL keyboard configurator in Dark and Light themes."
 ---
 
 # HX-CORE Design System
@@ -11,11 +11,11 @@ description: "Minimal, industrial, retro-modern cockpit design system for the HX
 
 ## Overview
 
-HX-CORE is an industrial, retro-modern hardware instrument interface for configuring the HyperX Alloy Origins Core (87-key tenkeyless) mechanical keyboard via WebHID and the File System Access API. Inspired by Braun hardware, early-2000s gaming LCD gear, and restrained cockpit instruments, the interface treats software as a physical desk chassis: flat matte surfaces, crisp `1px` hairline borders, sharp acid-lime accents, and zero decorative clutter. Red is reserved strictly for errors. Only the 87 keyboard keycaps emit full RGB color; the surrounding chrome stays cool neutral matte so the keyboard state stays unmistakable.
+HX-CORE is an industrial, retro-modern hardware instrument interface for configuring the HyperX Alloy Origins Core (87-key tenkeyless) mechanical keyboard via WebHID and the File System Access API. Inspired by Braun hardware and restrained physical instruments, it treats software as a physical desk chassis built for spatial permanence: controls stay at fixed, reachable coordinates for muscle memory instead of expanding, contracting, or reflowing across states. Flat matte surfaces, crisp `1px` hairline borders, sharp acid-lime accents, and zero decorative clutter keep the chrome quiet; red is reserved strictly for errors, and only the 87 keyboard keycaps emit full RGB color so the keyboard state stays unmistakable. Drawers, popovers, dialogs, selectors, and toggles are welcome whenever they reuse space or convey grounded, physical movement — layering cleanly over the chassis without displacing the underlying controls.
 
 ### Do's and Don'ts
 
-- **Do** keep the 5-band cockpit layout at fixed, identical coordinates across all states and themes. Unavailable controls dim in place rather than disappearing or reflowing.
+- **Do** keep the 5-band layout at fixed, identical coordinates across all states and themes. Unavailable controls dim in place rather than disappearing or reflowing.
 - **Do** communicate state with solid inverse fills, crisp `2px` bottom underline bars, tinted wordmark/button borders via `#topBar[data-state]`, and uppercase labels (`OFFLINE`, `READY · P03 ACTIVE`).
 - **Don't** use status dots (no green, red, or pulsing dots anywhere).
 - **Don't** include an activity log panel, console card, or diagnostic feed on screen.
@@ -27,10 +27,10 @@ HX-CORE is an industrial, retro-modern hardware instrument interface for configu
 The palette is cool neutral matte monochrome with an early-2000s tactical acid-lime accent (`#A3F02E` in Dark, `#3D7A00` in Light) and red reserved strictly for error states (`danger`). Both Dark (default) and Light themes maintain `>= 4.5:1` text contrast.
 
 - **Canvas & Surface (Chassis):** Outer viewport background and main instrument chassis frame.
-- **Recessed Well (Surface Container):** Recessed deck for the 87-key TKL stage and the single-line LCD readout bar.
+- **Recessed Well (Surface Container):** Recessed deck for the 87-key TKL stage and the single-line status bar.
 - **Borders:** Hairline `1px` structural dividers (`border`) and emphasized control/active outlines (`border-strong`).
 - **Ink & Muted Ink:** Primary high-contrast labels and secondary micro-labels.
-- **Inverse & Accent:** Solid inverse fill for selected profile slots and primary active states; acid-lime accent for primary upload/connect triggers, active underlines, and embedded LCD progress bars.
+- **Inverse & Accent:** Solid inverse fill for selected profile slots and primary active states; acid-lime accent for primary upload/connect triggers, active underlines, and embedded status progress bars.
 - **Danger (Errors Only):** Reserved strictly for error states and failed hardware operations — never used as a brand or action accent.
 
 ```yaml
@@ -73,7 +73,7 @@ colors:
 
 ## Typography
 
-**Red Hat Text** (Stitch target) / system geometric sans (local fallback in `styles/tokens.css`) provides precision for the compact wordmark and section titles. **Instrument Sans** handles functional UI labels, uppercase micro-labels with slight tracking, and drawer copy. **Source Code Pro** / system monospace with `tabular-nums` renders all LCD readouts, profile IDs (`01`, `02`, `03`), frame counters, durations, and hex color codes so numbers never jitter.
+**Red Hat Text** (Stitch target) / system geometric sans (local fallback in `styles/tokens.css`) provides precision for the compact wordmark and section titles. **Instrument Sans** handles functional UI labels, uppercase micro-labels with slight tracking, and drawer copy. **Source Code Pro** / system monospace with `tabular-nums` renders all status readouts, profile IDs (`01`, `02`, `03`), frame counters, durations, and hex color codes so numbers never jitter.
 
 ```yaml
 typography:
@@ -135,15 +135,15 @@ typography:
 
 ## Layout & Spacing
 
-The cockpit uses a fixed-proportion 5-band vertical stack centered inside the desktop viewport on a `4px` base grid:
+The interface uses a fixed-proportion 5-band vertical stack centered inside the desktop viewport on a `4px` base grid:
 
 1. **Top Instrument Bar:** Left `HX-CORE` wordmark (colored by connection state: muted offline, ink connecting, accent connected, danger unsupported), center 3-slot profile switcher (`01 | 02 | 03`), right brightness slider and fixed-width `CONNECT` / `DISCONNECT` button (accent border + text when connected). No separate status badge or theme toggle.
 2. **Stage Header Strip:** Left current source label, right `ACTIVATE P03` (or `P03 ACTIVE`), and sharp `16px` inline SVG line-icon buttons for `FILES` (folder) and `OPTIONS` (sliders) with `aria-label`/`title`.
 3. **87-Key TKL Keyboard Stage:** Recessed matte well housing the full 87-key tenkeyless layout at fixed aspect ratio.
-4. **Single-line LCD Readout Bar:** Recessed well with monospace status left (`OFFLINE`, `READY · P03 ACTIVE`), contextual readout right (hovered key `KEY ESC · #000000` or multi-frame counter `FRAME 01 / 36`, empty when idle), and an embedded `2px` hairline progress bar along the bottom edge.
+4. **Single-line Status Bar:** Recessed well with monospace status left (`OFFLINE`, `READY · P03 ACTIVE`), contextual readout right (hovered key `KEY ESC · #000000` or multi-frame counter `FRAME 01 / 36`, empty when idle), and an embedded `2px` hairline progress bar along the bottom edge.
 5. **Fixed Control Deck:** Left mode tabs (`UPLOAD`, `KEY-PRESS`) sharing a fixed-height well; right fixed-width primary action button.
 
-Overlays (`FILES` and `OPTIONS` slide-over drawers) layer cleanly above the cockpit without shifting any underlying band. `OPTIONS` houses upload defaults, a 3-way `THEME` segmented control (`AUTO | DARK | LIGHT` with live OS tracking in `AUTO`), device info, and a bottom-anchored `v0.2.0` / `SOURCE ↗` footer.
+Overlays (`FILES` and `OPTIONS` slide-over drawers) layer cleanly above the main chassis without shifting any underlying band. `OPTIONS` houses upload defaults, a 3-way `THEME` segmented control (`AUTO | DARK | LIGHT` with live OS tracking in `AUTO`), device info, and a bottom-anchored `v0.2.0` / `SOURCE ↗` footer.
 
 ```yaml
 spacing:
@@ -161,11 +161,11 @@ spacing:
 
 ## Elevation & Depth
 
-Hierarchy relies on **recessed tonal planes and `1px` hairline borders**, never drop shadows or blur. The chassis sits on the canvas with a `1px` border; the keyboard stage and LCD readout step inward into `surface-recessed` wells; floating overlays (`OPTIONS` popover and `FILES` slide-over drawer) use `surface` with `border-strong` (`1px` solid) over a subtle scrim without backdrop blur.
+Hierarchy relies on **recessed tonal planes and `1px` hairline borders**, never drop shadows or blur. The chassis sits on the canvas with a `1px` border; the keyboard stage and status bar step inward into `surface-recessed` wells; floating overlays (`OPTIONS` popover and `FILES` slide-over drawer) use `surface` with `border-strong` (`1px` solid) over a subtle scrim without backdrop blur.
 
 ## Shapes
 
-Precision-machined corners stay tight and architectural: `2px`–`4px` for keycaps, LCD wells, and instrument buttons; `6px` for the outer chassis and floating popovers; `0px` (sharp) for bottom underline active bars and embedded progress hairlines.
+Precision-machined corners stay tight and architectural: `2px`–`4px` for keycaps, status wells, and instrument buttons; `6px` for the outer chassis and floating popovers; `0px` (sharp) for bottom underline active bars and embedded progress hairlines.
 
 ```yaml
 rounded:
@@ -201,15 +201,15 @@ motion:
 ## Voice & Content Strategy
 
 - **Tone:** Terse, factual, instrument-grade. No marketing fluff, no conversational filler, no exclamation marks.
-- **Capitalisation:** Uppercase with slight tracking (`0.08em`–`0.1em`) for all hardware controls, mode tabs, status labels, and LCD readouts (`OFFLINE`, `READY · P03 ACTIVE`, `KEY ESC · #000000`). Sentence case only for quiet footnotes and file names (`coding.json`).
+- **Capitalisation:** Uppercase with slight tracking (`0.08em`–`0.1em`) for all hardware controls, mode tabs, status labels, and readouts (`OFFLINE`, `READY · P03 ACTIVE`, `KEY ESC · #000000`). Sentence case only for quiet footnotes and file names (`coding.json`).
 - **Labels & Numbers:** Action buttons use concise verb-target phrases (`UPLOAD TO P03`, `START LIVE`, `OPEN FOLDER`). Counters and metrics use zero-padded tabular figures (`01 / 36`, `08.0 S`, `80%`).
 
 ## Stitch Reference Screens
 
 Lives in Stitch project `30050472277192729` (along with component sticker sheets `components/*.html` and screen HTML exports):
 
-- **`01 · Connected / Upload Mode (Dark)`** — Profile `03` inverse-filled + active underline, `SOURCE` preview, `READY · SOURCE PREVIEW` / `FRAME 01 / 36` LCD bar, `UPLOAD` deck with `UPLOAD TO P03`.
-- **`02 · Offline / Light Theme`** — Identical cockpit coordinates in light monochrome + `#3D7A00` accent, dimmed controls in place, matte unlit keys, `OFFLINE · CONNECT TO READ PROFILES` / `87 KEYS`.
-- **`03 · Files Slide-Over Drawer (Dark)`** — Unshifted cockpit behind dimmed backdrop with `360px` right-hand `FILES` drawer (`OPEN FOLDER`, `OPEN FILE`, linked folder, `.json` list, `SAVE` / `SAVE AS…`).
+- **`01 · Connected / Upload Mode (Dark)`** — Profile `03` inverse-filled + active underline, `SOURCE` preview, `READY · SOURCE PREVIEW` / `FRAME 01 / 36` status bar, `UPLOAD` deck with `UPLOAD TO P03`.
+- **`02 · Offline / Light Theme`** — Identical layout coordinates in light monochrome + `#3D7A00` accent, dimmed controls in place, matte unlit keys, `OFFLINE · CONNECT TO READ PROFILES` / `87 KEYS`.
+- **`03 · Files Slide-Over Drawer (Dark)`** — Unshifted main layout behind dimmed backdrop with `360px` right-hand `FILES` drawer (`OPEN FOLDER`, `OPEN FILE`, linked folder, `.json` list, `SAVE` / `SAVE AS…`).
 - **`04 · Options Popover & Live Mode (Dark)`** — Anchored `OPTIONS` popover floating over the stage + `LIVE` deck (`TEMPORARY — NOT SAVED`, `START LIVE`).
 - **`05 · Connected / Upload Mode — Ice Cyan Alt (Dark)`** — Rejected comparison alt kept on canvas; tactical acid-lime (`01–04`) is locked.

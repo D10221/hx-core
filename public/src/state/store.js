@@ -59,7 +59,7 @@ export function createInitialState({
       activeFileHandle: null,
       dirty: false,
     },
-    lcd: {
+    status: {
       message: hidSupported
         ? 'OFFLINE'
         : 'USE CHROME OR EDGE OVER LOCALHOST OR HTTPS',

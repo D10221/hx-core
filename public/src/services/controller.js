@@ -186,13 +186,13 @@ export function createController(store) {
   /**
    * @param {string} message
    * @param {string} [counter]
-   * @param {import('../types/domain.js').LcdTone} [tone]
+   * @param {import('../types/domain.js').StatusTone} [tone]
    * @param {number | null} [progress]
    */
-  function setLcd(message, counter, tone = 'normal', progress = null) {
-    const prev = store.getState().lcd;
+  function setStatus(message, counter, tone = 'normal', progress = null) {
+    const prev = store.getState().status;
     store.setState({
-      lcd: {
+      status: {
         message,
         counter: counter ?? prev.counter,
         tone,
@@ -221,31 +221,36 @@ export function createController(store) {
   }
 
   /**
-   * Restore idle LCD readout reflecting connection, source, and slot status.
+   * Restore idle status readout reflecting connection, source, and slot status.
    */
-  function syncIdleLcd() {
+  function syncIdleStatus() {
     const s = store.getState();
     if (s.connection === 'unsupported') return;
     if (s.connection !== 'connected') {
       if (s.source.error) {
-        setLcd('SOURCE ERROR — SEE CONSOLE', '', 'error', null);
+        setStatus('SOURCE ERROR — SEE CONSOLE', '', 'error', null);
       } else {
-        setLcd('OFFLINE', defaultCounter(), 'normal', null);
+        setStatus('OFFLINE', defaultCounter(), 'normal', null);
       }
       return;
     }
     if (s.source.error) {
-      setLcd('SOURCE ERROR — SEE CONSOLE', '', 'error', null);
+      setStatus('SOURCE ERROR — SEE CONSOLE', '', 'error', null);
       return;
     }
     if (s.previewing) {
-      setLcd('PREVIEWING LIVE · NOT SAVED', defaultCounter(), 'accent', null);
+      setStatus(
+        'PREVIEWING LIVE · NOT SAVED',
+        defaultCounter(),
+        'accent',
+        null,
+      );
       return;
     }
     const target = formatProfileCode(s.selectedProfile);
     if (s.activeProfile !== null && s.activeProfile !== s.selectedProfile) {
       const active = formatProfileCode(s.activeProfile);
-      setLcd(
+      setStatus(
         `TARGET P${target} · KEYBOARD ON P${active}`,
         defaultCounter(),
         'normal',
@@ -253,7 +258,7 @@ export function createController(store) {
       );
       return;
     }
-    setLcd(`READY · P${target} ACTIVE`, defaultCounter(), 'accent', null);
+    setStatus(`READY · P${target} ACTIVE`, defaultCounter(), 'accent', null);
   }
 
   /**
@@ -266,7 +271,7 @@ export function createController(store) {
     if (s.busy !== null) return;
     if (!kb || s.connection !== 'connected') {
       logger.warn(`${label}: keyboard not connected`);
-      setLcd('OFFLINE', defaultCounter(), 'normal', null);
+      setStatus('OFFLINE', defaultCounter(), 'normal', null);
       return;
     }
     await stopPreview();
@@ -275,7 +280,7 @@ export function createController(store) {
       await fn();
     } catch (err) {
       logger.error(`${label} failed`, err);
-      setLcd('FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
+      setStatus('FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
     } finally {
       store.setState({ busy: null });
     }
@@ -303,7 +308,7 @@ export function createController(store) {
   async function attachDevice(target) {
     if (kb) await disconnect();
     store.setState({ connection: 'connecting' });
-    setLcd('CONNECTING…', defaultCounter(), 'accent', null);
+    setStatus('CONNECTING…', defaultCounter(), 'accent', null);
 
     const client = new Keyboard(target);
     try {
@@ -311,7 +316,12 @@ export function createController(store) {
     } catch (err) {
       logger.error('Failed to open WebHID device', err);
       store.setState({ connection: 'offline' });
-      setLcd('CONNECT FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
+      setStatus(
+        'CONNECT FAILED — SEE CONSOLE',
+        defaultCounter(),
+        'error',
+        null,
+      );
       return;
     }
 
@@ -327,10 +337,10 @@ export function createController(store) {
       const active =
         store.getState().activeProfile ?? store.getState().selectedProfile;
       store.setState({ selectedProfile: active });
-      syncIdleLcd();
+      syncIdleStatus();
     } catch (err) {
       logger.warn('Initial device read failed', err);
-      setLcd('READ FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
+      setStatus('READ FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
     }
   }
 
@@ -354,7 +364,7 @@ export function createController(store) {
       }
     }
     logger.info('Keyboard disconnected');
-    syncIdleLcd();
+    syncIdleStatus();
   }
 
   function rebuildPatternSource() {
@@ -421,7 +431,7 @@ export function createController(store) {
       const support = checkHidSupport();
       if (!support.supported) {
         store.setState({ connection: 'unsupported' });
-        setLcd(support.reason || 'WEBHID UNAVAILABLE', '—', 'error', null);
+        setStatus(support.reason || 'WEBHID UNAVAILABLE', '—', 'error', null);
         logger.warn(support.reason);
         return;
       }
@@ -449,7 +459,7 @@ export function createController(store) {
       } catch (err) {
         logger.warn('Failed to enumerate authorized WebHID devices', err);
       }
-      syncIdleLcd();
+      syncIdleStatus();
     },
 
     /** @param {import('../types/domain.js').Theme} theme */
@@ -482,14 +492,14 @@ export function createController(store) {
           return;
         }
         logger.error('Connection request failed', err);
-        setLcd('CONNECT FAILED — SEE CONSOLE', '', 'error', null);
+        setStatus('CONNECT FAILED — SEE CONSOLE', '', 'error', null);
       }
     },
 
     /** @param {import('../types/domain.js').ProfileId} profile */
     selectProfile(profile) {
       store.setState({ selectedProfile: profile, hoverText: null });
-      syncIdleLcd();
+      syncIdleStatus();
     },
 
     async activateSelectedProfile() {
@@ -501,7 +511,7 @@ export function createController(store) {
         /** @type {import('../types/domain.js').ProfileId} */
         const active = got === 1 || got === 2 || got === 3 ? got : profile;
         store.setState({ activeProfile: active, optionsOpen: false });
-        setLcd(
+        setStatus(
           `ACTIVE · PROFILE ${formatProfileCode(active)}`,
           '',
           'accent',
@@ -535,7 +545,7 @@ export function createController(store) {
         logger.info(`Brightness set to ${got}/255`);
       } catch (err) {
         logger.error('Failed to set brightness', err);
-        setLcd('FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
+        setStatus('FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
       } finally {
         previewPaused = false;
       }
@@ -544,7 +554,7 @@ export function createController(store) {
     /** @param {import('../types/domain.js').DeckTab} tab */
     setDeckTab(tab) {
       store.setState({ deckTab: tab });
-      syncIdleLcd();
+      syncIdleStatus();
     },
 
     /** @param {boolean} [open] */
@@ -577,7 +587,7 @@ export function createController(store) {
         files: { ...prev.files, dirty: true },
       }));
       rebuildPatternSource();
-      syncIdleLcd();
+      syncIdleStatus();
     },
 
     /** @param {Partial<import('../types/domain.js').UploadOptionsState>} patch */
@@ -679,7 +689,7 @@ export function createController(store) {
       } else {
         store.setState({ keypressAll: false });
       }
-      syncIdleLcd();
+      syncIdleStatus();
     },
 
     toggleKeypressReactive() {
@@ -785,13 +795,13 @@ export function createController(store) {
         },
         files: { ...prev.files, dirty: true },
       }));
-      syncIdleLcd();
+      syncIdleStatus();
     },
 
     async togglePreview() {
       if (store.getState().previewing) {
         await stopPreview();
-        syncIdleLcd();
+        syncIdleStatus();
         return;
       }
       const s = store.getState();
@@ -800,7 +810,7 @@ export function createController(store) {
       const controller = new AbortController();
       previewAbort = controller;
       store.setState({ previewing: true });
-      syncIdleLcd();
+      syncIdleStatus();
 
       let animIndex = 0;
       previewTask = (async () => {
@@ -823,7 +833,7 @@ export function createController(store) {
         } catch (err) {
           if (!controller.signal.aborted) {
             logger.error('Live preview failed', err);
-            setLcd(
+            setStatus(
               'PREVIEW FAILED — SEE CONSOLE',
               defaultCounter(),
               'error',
@@ -849,7 +859,7 @@ export function createController(store) {
       } catch (err) {
         if (isAbortError(err)) return;
         logger.error('Open file failed', err);
-        setLcd('OPEN FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
+        setStatus('OPEN FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
       }
     },
 
@@ -873,7 +883,12 @@ export function createController(store) {
       } catch (err) {
         if (isAbortError(err)) return;
         logger.error('Open folder failed', err);
-        setLcd('FOLDER FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
+        setStatus(
+          'FOLDER FAILED — SEE CONSOLE',
+          defaultCounter(),
+          'error',
+          null,
+        );
       }
     },
 
@@ -911,11 +926,11 @@ export function createController(store) {
         logger.info(
           `Loaded "${handle.name}" (${parsed.frames.length} frame(s)${parsed.keypress ? ', with keypress layer' : ''})`,
         );
-        syncIdleLcd();
+        syncIdleStatus();
       } catch (err) {
         if (seq !== sourceSeq) return;
         logger.error(`Failed to parse "${handle.name}"`, err);
-        setLcd('INVALID JSON — SEE CONSOLE', '', 'error', null);
+        setStatus('INVALID JSON — SEE CONSOLE', '', 'error', null);
       }
     },
 
@@ -931,7 +946,7 @@ export function createController(store) {
         store.setState(prev => ({
           files: { ...prev.files, dirty: false },
         }));
-        setLcd(
+        setStatus(
           `SAVED · ${handle.name.toUpperCase()}`,
           defaultCounter(),
           'accent',
@@ -941,7 +956,7 @@ export function createController(store) {
       } catch (err) {
         if (isAbortError(err)) return;
         logger.error('Save failed', err);
-        setLcd('SAVE FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
+        setStatus('SAVE FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
       }
     },
 
@@ -962,7 +977,7 @@ export function createController(store) {
             dirty: false,
           },
         }));
-        setLcd(
+        setStatus(
           `SAVED · ${handle.name.toUpperCase()}`,
           defaultCounter(),
           'accent',
@@ -972,7 +987,7 @@ export function createController(store) {
       } catch (err) {
         if (isAbortError(err)) return;
         logger.error('Save As failed', err);
-        setLcd('SAVE FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
+        setStatus('SAVE FAILED — SEE CONSOLE', defaultCounter(), 'error', null);
       }
     },
 
@@ -988,28 +1003,33 @@ export function createController(store) {
       const { delayMs } = s.uploadOptions;
 
       if (!frames.length) {
-        setLcd('NO SOURCE LOADED', '', 'error', null);
+        setStatus('NO SOURCE LOADED', '', 'error', null);
         return;
       }
       if (frames.length > 255) {
-        setLcd('MAX 255 FRAMES', `${frames.length}`, 'error', null);
+        setStatus('MAX 255 FRAMES', `${frames.length}`, 'error', null);
         return;
       }
 
       await runDeviceAction('Upload animation', async () => {
         if (!kb) return;
         const total = String(frames.length).padStart(2, '0');
-        setLcd(`READING P${code} STORE…`, `00 / ${total}`, 'accent', 0.05);
+        setStatus(`READING P${code} STORE…`, `00 / ${total}`, 'accent', 0.05);
 
         const peak = await kb.uploadAnimation(profile, frames, {
           delayMs,
           reactive,
           onProgress: p => {
             if (p.phase === 'store') {
-              setLcd(`UPLOADING TO P${code}…`, `00 / ${total}`, 'accent', 0.1);
+              setStatus(
+                `UPLOADING TO P${code}…`,
+                `00 / ${total}`,
+                'accent',
+                0.1,
+              );
             } else {
               const cur = String(p.frame).padStart(2, '0');
-              setLcd(
+              setStatus(
                 `UPLOADING TO P${code}…`,
                 `${cur} / ${total}`,
                 'accent',
@@ -1023,7 +1043,7 @@ export function createController(store) {
         );
 
         const kpColors = keypress ?? uniformColors([0, 0, 0]);
-        setLcd(
+        setStatus(
           `WRITING P${code} KEY-PRESS…`,
           `${total} / ${total}`,
           'accent',
@@ -1042,7 +1062,7 @@ export function createController(store) {
 
         await kb.setActiveProfile(profile);
         store.setState({ activeProfile: profile });
-        setLcd(
+        setStatus(
           `SAVED TO P${code}`,
           `FRAME ${total} / ${total}`,
           'accent',

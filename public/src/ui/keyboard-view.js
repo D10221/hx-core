@@ -105,7 +105,7 @@ export function mountKeyboardView(store, actions) {
     }
   }
 
-  const counterEl = qs('#lcdCounter');
+  const counterEl = qs('#statusCounter');
 
   const unsub = store.subscribe(
     state => {

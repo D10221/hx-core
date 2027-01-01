@@ -53,7 +53,7 @@ export type PatternName = 'solid' | 'breathe' | 'gradient';
 export type Theme = 'auto' | 'dark' | 'light';
 export type ConnectionStatus =
   'offline' | 'connecting' | 'connected' | 'unsupported';
-export type LcdTone = 'normal' | 'accent' | 'error';
+export type StatusTone = 'normal' | 'accent' | 'error';
 
 export interface PaletteState {
   swatches: string[];
@@ -93,10 +93,10 @@ export interface UploadOptionsState {
   delayMs: number;
 }
 
-export interface LcdState {
+export interface StatusState {
   message: string;
   counter: string;
-  tone: LcdTone;
+  tone: StatusTone;
   progress: number | null;
 }
 
@@ -114,7 +114,7 @@ export interface AppState {
   previewing: boolean;
   uploadOptions: UploadOptionsState;
   files: FilesState;
-  lcd: LcdState;
+  status: StatusState;
   hoverText: string | null;
   busy: string | null;
   filesDrawerOpen: boolean;

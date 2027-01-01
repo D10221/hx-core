@@ -24,7 +24,7 @@ For user setup and hardware disclaimers, read [`README.md`](README.md).
 ## UI & UX Invariants
 
 - Follow [`DESIGN.md`](DESIGN.md) and use tokens from `styles/tokens.css` (tactical acid-lime accent `#A3F02E` dark / `#3D7A00` light; red reserved strictly for errors).
-- **Fixed 5-band cockpit — zero layout shift.** Controls stay at fixed coordinates across offline/connected/busy/tab changes; unavailable controls dim in place instead of disappearing or reflowing.
+- **Fixed 5-band layout — zero layout shift.** Controls stay at fixed coordinates across offline/connected/busy/tab changes; unavailable controls dim in place instead of disappearing or reflowing.
 - **Overlay panes only** for `FILES` drawer and `OPTIONS` popover — never push or resize the main stage.
 - **No status dots**, **no on-screen activity log panel**, and **no cryptic technical strings** (`0xFF13`, VID/PIDs, byte counts, hex histograms, variant codes) in UI copy. Route all diagnostics through `src/services/logger.js` (DevTools `console`).
 - Keep UI modules declarative: subscribe to `store` and render from state snapshots rather than mutating DOM from unrelated event handlers.

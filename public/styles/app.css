@@ -520,16 +520,16 @@ select:focus-visible {
   border-color: var(--ink);
 }
 
-/* Band 4: Single-line LCD Readout Bar (40px fixed) ------------------- */
+/* Band 4: Single-line Status Bar (48px fixed) ------------------------ */
 
-.band-lcd {
+.band-status {
   flex: 0 0 auto;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  height: var(--bar-lcd-h);
+  height: var(--bar-status-h);
   margin: 0 14px 16px;
   padding: 0 16px;
   background: var(--surface-recessed);
@@ -543,7 +543,7 @@ select:focus-visible {
   overflow: hidden;
 }
 
-.lcd-message {
+.status-message {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -552,26 +552,26 @@ select:focus-visible {
   color: var(--ink);
 }
 
-.band-lcd[data-tone="accent"] .lcd-message {
-  color: var(--lcd-ink);
+.band-status[data-tone="accent"] .status-message {
+  color: var(--ink-accent);
 }
 
-.band-lcd[data-tone="error"] {
+.band-status[data-tone="error"] {
   border-color: var(--danger);
 }
 
-.band-lcd[data-tone="error"] .lcd-message {
+.band-status[data-tone="error"] .status-message {
   color: var(--danger);
 }
 
-.lcd-counter {
+.status-counter {
   flex: 0 0 auto;
   white-space: nowrap;
   text-transform: uppercase;
   color: var(--ink-muted);
 }
 
-.lcd-progress {
+.status-progress {
   position: absolute;
   left: 0;
   bottom: 0;
@@ -975,7 +975,7 @@ select:focus-visible {
 .drawer-item[aria-current="true"] {
   border-color: var(--accent);
   background: var(--surface-recessed);
-  color: var(--lcd-ink);
+  color: var(--ink-accent);
 }
 
 .drawer-empty {
@@ -1139,7 +1139,7 @@ select:focus-visible {
     width: 100%;
   }
 
-  .band-lcd {
+  .band-status {
     margin: 0 14px 16px;
   }
 

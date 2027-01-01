@@ -239,7 +239,7 @@ body {
   font-family: var(--font-mono);
   font-size: 11px;
   margin-top: 6px;
-  color: var(--lcd-ink);
+  color: var(--ink-accent);
 }
 
 .flow-detail.is-error {
@@ -263,7 +263,7 @@ body {
 }
 
 .mode-badge.is-auto {
-  color: var(--lcd-ink);
+  color: var(--ink-accent);
   border-color: var(--border-strong);
 }
 
@@ -310,7 +310,7 @@ body {
   border-top: 1px solid var(--border);
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--lcd-ink);
+  color: var(--ink-accent);
 }
 
 @media (max-width: 900px) {

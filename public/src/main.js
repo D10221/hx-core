@@ -10,9 +10,9 @@ import { createInitialState, createStore } from './state/store.js';
 import { mountControlDeck } from './ui/control-deck.js';
 import { mountFilesDrawer } from './ui/files-drawer.js';
 import { mountKeyboardView } from './ui/keyboard-view.js';
-import { mountLcdBar } from './ui/lcd-bar.js';
 import { mountOptionsPopover } from './ui/options-popover.js';
 import { mountStageBar } from './ui/stage-bar.js';
+import { mountStatusBar } from './ui/status-bar.js';
 import { mountTopbar } from './ui/topbar.js';
 
 const initialState = createInitialState({
@@ -28,7 +28,7 @@ const actions = createController(store);
 mountTopbar(store, actions);
 mountStageBar(store, actions);
 mountKeyboardView(store, actions);
-mountLcdBar(store);
+mountStatusBar(store);
 mountControlDeck(store, actions);
 mountFilesDrawer(store, actions);
 mountOptionsPopover(store, actions);

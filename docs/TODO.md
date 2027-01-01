@@ -18,7 +18,7 @@
 ## UI / UX
 
 - [ ] Keyboard shortcuts
-- [ ] Internationalisation (keep fixed-band slot widths / LCD truncation free of layout shift)
+- [ ] Internationalisation (keep fixed-band slot widths / status bar truncation free of layout shift)
 - [ ] Hints in UI
 - [ ] Share presets via URI (decide compression / single-frame limit for URL length)
 - [ ] Improve UI for small screens

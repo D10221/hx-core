@@ -43,7 +43,7 @@ flowchart LR
 | `src/services/files.js`      | File System Access API wrapper: `pickJsonFile`, `pickFolder`, `listFolderJsonFiles`, read/parse/validate, write/save-as.                                                       | `src/protocol/index.js`                                 |
 | `src/services/controller.js` | Orchestrates all user and hardware workflows (boot, connect, disconnect, refresh, read banks, upload, key-press, reactive, live stream, pattern/file source, theme, overlays). | `protocol`, `state`, `services/*`                       |
 | `src/ui/dom.js`              | Tiny DOM helpers (`qs`, `setHidden`, `setDisabled`, `setText`, `setAttr`).                                                                                                     | —                                                       |
-| `src/ui/*.js`                | One view module per cockpit band/overlay (`topbar`, `stage-bar`, `keyboard-view`, `lcd-bar`, `control-deck`, `files-drawer`, `options-popover`).                               | `dom.js`, `store.js`, `tkl-layout.js` (keyboard only)   |
+| `src/ui/*.js`                | One view module per layout band/overlay (`topbar`, `stage-bar`, `keyboard-view`, `status-bar`, `control-deck`, `files-drawer`, `options-popover`).                             | `dom.js`, `store.js`, `tkl-layout.js` (keyboard only)   |
 | `src/main.js`                | Composition root: initializes store, creates controller, mounts views, binds global `Escape` overlay dismissal, calls `actions.boot()`.                                        | `state`, `services`, `ui`                               |
 
 ---
@@ -52,7 +52,7 @@ flowchart LR
 
 ### 1. Declarative Vanilla UI (No Framework)
 
-`createStore` uses a shallow immutable state object and synchronous listeners. Each view mounts once (`mountX(store, actions)`), binds event handlers that invoke `actions.*`, and registers one `store.subscribe((next, prev) => ...)` callback to reconcile its DOM. Because `control-deck`, `topbar`, `stage-bar`, and `lcd-bar` have fixed CSS dimensions (`styles/tokens.css`), switching tabs, connecting, disconnecting, or running an upload never causes layout shift.
+`createStore` uses a shallow immutable state object and synchronous listeners. Each view mounts once (`mountX(store, actions)`), binds event handlers that invoke `actions.*`, and registers one `store.subscribe((next, prev) => ...)` callback to reconcile its DOM. Because `control-deck`, `topbar`, `stage-bar`, and `status-bar` have fixed CSS dimensions (`styles/tokens.css`), switching tabs, connecting, disconnecting, or running an upload never causes layout shift.
 
 ### 2. File System Access API Only
 
@@ -60,7 +60,7 @@ Local `.json` files are handled via live `FileSystemFileHandle` / `FileSystemDir
 
 ### 3. Console-First Diagnostics
 
-The UI displays only concise, human-readable instrument status in the single-line LCD bar (e.g. `READY · SOURCE PREVIEW`, `OFFLINE · CONNECT TO READ PROFILES`, `FAILED — SEE CONSOLE`). Detailed protocol errors, device metadata, histograms, and stack traces go through `logger.js` to browser DevTools.
+The UI displays only concise, human-readable instrument status in the single-line status bar (e.g. `READY · SOURCE PREVIEW`, `OFFLINE · CONNECT TO READ PROFILES`, `FAILED — SEE CONSOLE`). Detailed protocol errors, device metadata, histograms, and stack traces go through `logger.js` to browser DevTools.
 
 ### 4. Hardware Protocol Fidelity
 
