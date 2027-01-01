@@ -38,7 +38,7 @@
 
 - [ ] MCP (define transport: Node `hidraw`/`node-hid` reusing `src/protocol/` vs browser relay)
 
-- [ ] Service worker for offline PWA caching
+- [x] Service worker for offline PWA caching
 
 - [ ] Expand `breathe` and `gradient` pattern parameters (keep `generatePattern` pure in `public/src/protocol/preset.js`, stay within the fixed-height `PATTERN` deck without layout shift):
   - `breathe`: start/end color (or min/max brightness) and a small fixed set of easing presets (`sine`, `triangle`, `ease-in-out`) instead of a freeform curve editor
