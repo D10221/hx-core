@@ -24,4 +24,3 @@ npm ci && npm test && npm run typecheck && npm run lint
 
 - **`npm run dev`** serves `public/` over HTTP for local development and demos. Because the service worker only caches over HTTPS, see [`sw-offline.md`](./sw-offline.md) to test offline mode locally.
 - **`npm run qa`** serves the repo root so the hardware QA runner is reachable at `http://127.0.0.1:3001/qa/`. See [`qa.md`](./qa.md) for the workflow.
-

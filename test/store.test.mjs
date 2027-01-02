@@ -10,7 +10,6 @@ import {
   formatBrightnessPercent,
   formatProfileCode,
   isStagePaintable,
-  selectActivateButton,
   selectActiveSwatchColor,
   selectDisplayFrame,
   selectPrimaryActionLabel,
@@ -36,17 +35,13 @@ test('store notifies subscribers on updates and supports unsubscribe', () => {
   assert.deepEqual(seen, [3, 1, 2]);
 });
 
-test('selectors reflect profile, busy, tab, activate, and preview frames', () => {
+test('selectors reflect profile, busy, layer, and preview frames', () => {
   const state = createInitialState({ hidSupported: true });
   assert.equal(formatProfileCode(3), '03');
   assert.equal(formatBrightnessPercent(0), '0%');
   assert.equal(formatBrightnessPercent(255), '100%');
   assert.equal(canRunDeviceAction(state), false);
   assert.equal(selectPrimaryActionLabel(), 'UPLOAD');
-  assert.deepEqual(selectActivateButton(state), {
-    label: 'ACTIVATE',
-    disabled: true,
-  });
 
   const connected = {
     ...state,
@@ -56,14 +51,6 @@ test('selectors reflect profile, busy, tab, activate, and preview frames', () =>
   };
   assert.equal(canRunDeviceAction(connected), true);
   assert.equal(canRunDeviceAction({ ...connected, busy: 'upload' }), false);
-  assert.deepEqual(selectActivateButton(connected), {
-    label: 'ACTIVATE',
-    disabled: false,
-  });
-  assert.deepEqual(selectActivateButton({ ...connected, selectedProfile: 1 }), {
-    label: 'ACTIVATE',
-    disabled: true,
-  });
 
   const srcA = uniformColors([100, 0, 0]);
   const srcB = uniformColors([0, 0, 200]);
@@ -75,18 +62,15 @@ test('selectors reflect profile, busy, tab, activate, and preview frames', () =>
   assert.equal(selectDisplayFrame(withData, 0), srcA);
   assert.equal(selectDisplayFrame(withData, 1), srcB);
   assert.equal(selectDisplayFrame(withData, 2), srcA);
-  assert.equal(selectDisplayFrame({ ...withData, deckTab: 'keypress' }, 0), kp);
-  assert.equal(selectDisplayFrame({ ...withData, deckTab: 'edit' }, 1), srcA);
+  assert.equal(
+    selectDisplayFrame({ ...withData, activeLayer: 'keypress' }, 0),
+    kp,
+  );
   assert.equal(selectPrimaryActionLabel(), 'UPLOAD');
 
-  assert.equal(isStagePaintable({ ...withData, deckTab: 'pattern' }), false);
-  assert.equal(isStagePaintable({ ...withData, deckTab: 'edit' }), true);
+  assert.equal(isStagePaintable({ ...withData, activeLayer: 'base' }), true);
   assert.equal(
-    isStagePaintable({ ...withData, deckTab: 'keypress', keypressAll: true }),
-    false,
-  );
-  assert.equal(
-    isStagePaintable({ ...withData, deckTab: 'keypress', keypressAll: false }),
+    isStagePaintable({ ...withData, activeLayer: 'keypress' }),
     true,
   );
 
@@ -128,7 +112,7 @@ test('selectors reflect profile, busy, tab, activate, and preview frames', () =>
   );
 });
 
-test('shared editable swatches work across edit and keypress with undo and flattening', () => {
+test('shared editable swatches work across base and keypress with undo and flattening', () => {
   const store = createStore(createInitialState({ hidSupported: true }));
   const actions = createController(store);
 
@@ -136,21 +120,26 @@ test('shared editable swatches work across edit and keypress with undo and flatt
     store.getState().palette.swatches.length,
     DEFAULT_SWATCHES.length,
   );
-  assert.equal(selectActiveSwatchColor(store.getState(), 'edit'), '#a3f02e');
+  assert.equal(selectActiveSwatchColor(store.getState(), 'base'), '#a3f02e');
   assert.equal(
     selectActiveSwatchColor(store.getState(), 'keypress'),
     '#000000',
   );
 
-  actions.updatePattern({
-    patternName: 'breathe',
-    patternColor: '#0000ff',
-    patternFrames: 4,
-  });
+  // Simulate a multi-frame preset loaded into state
+  const multiFrames = [
+    uniformColors([0, 0, 255]),
+    uniformColors([0, 0, 128]),
+    uniformColors([0, 0, 64]),
+    uniformColors([0, 0, 32]),
+  ];
+  store.setState(prev => ({
+    source: { ...prev.source, frames: multiFrames },
+  }));
   assert.equal(store.getState().source.frames.length, 4);
 
-  actions.setDeckTab('edit');
-  actions.updateSwatchColor('edit', 2, '#ff1122');
+  actions.setActiveLayer('base');
+  actions.updateSwatchColor('base', 2, '#ff1122');
   assert.equal(store.getState().palette.swatches[2], '#ff1122');
   assert.equal(store.getState().palette.editorIndex, 2);
 
@@ -169,17 +158,10 @@ test('shared editable swatches work across edit and keypress with undo and flatt
   actions.undoPaint();
   assert.equal(store.getState().source.frames.length, 4);
 
-  // Key-press ALL=true fills all keys when selecting a swatch
-  actions.setDeckTab('keypress');
+  // Key-press layer remembers its own active swatch and paints per key directly
+  actions.setActiveLayer('keypress');
   actions.selectSwatch('keypress', 2);
-  assert.deepEqual(store.getState().source.keypress?.[0], [0xff, 0x11, 0x22]);
-  assert.deepEqual(store.getState().source.keypress?.[10], [0xff, 0x11, 0x22]);
-
-  // Unchecking ALL allows per-key painting on keypress layer
-  actions.selectSwatch('keypress', 0); // back to #000000 (off)
-  assert.equal(store.getState().source.keypress, null);
-  actions.setKeypressAll(false);
-  actions.selectSwatch('keypress', 2);
+  assert.equal(store.getState().palette.keypressIndex, 2);
   assert.equal(store.getState().source.keypress, null);
 
   actions.beginPaintStroke();
@@ -191,8 +173,10 @@ test('shared editable swatches work across edit and keypress with undo and flatt
   actions.undoPaint();
   assert.equal(store.getState().source.keypress, null);
 
-  // Single REACTIVE toggle button flips reactive boolean
+  // REACTIVE checkbox setter updates reactive boolean
   assert.equal(store.getState().source.reactive, false);
-  actions.toggleKeypressReactive();
+  actions.setReactive(true);
   assert.equal(store.getState().source.reactive, true);
+  actions.setReactive(false);
+  assert.equal(store.getState().source.reactive, false);
 });

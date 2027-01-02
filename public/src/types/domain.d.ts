@@ -47,9 +47,7 @@ export interface TklKey {
 }
 
 export type ProfileId = 1 | 2 | 3;
-export type DeckTab = 'pattern' | 'keypress' | 'edit';
-export type SourceKind = 'pattern' | 'file';
-export type PatternName = 'solid' | 'breathe' | 'gradient';
+export type Layer = 'base' | 'keypress';
 export type Theme = 'auto' | 'dark' | 'light';
 export type ConnectionStatus =
   'offline' | 'connecting' | 'connected' | 'unsupported';
@@ -62,10 +60,6 @@ export interface PaletteState {
 }
 
 export interface SourceState {
-  kind: SourceKind;
-  patternName: PatternName;
-  patternColor: string;
-  patternFrames: number;
   frames: Frame[];
   keypress: Frame | null;
   reactive: boolean;
@@ -107,9 +101,8 @@ export interface AppState {
   activeProfile: ProfileId | null;
   selectedProfile: ProfileId;
   brightness: number;
-  deckTab: DeckTab;
+  activeLayer: Layer;
   source: SourceState;
-  keypressAll: boolean;
   palette: PaletteState;
   previewing: boolean;
   uploadOptions: UploadOptionsState;

@@ -266,10 +266,6 @@ select:focus-visible {
   gap: 6px;
 }
 
-#activateProfileBtn {
-  align-self: center;
-}
-
 .profile-slot {
   position: relative;
   display: flex;
@@ -595,68 +591,18 @@ select:focus-visible {
 
 .deck-left {
   display: flex;
-  flex-direction: column;
-  min-width: 0;
-  border-right: 1px solid var(--border);
-}
-
-.deck-tabs {
-  display: flex;
-  align-items: center;
-  height: 46px;
-  padding: 0 24px;
-  gap: 28px;
-  border-bottom: 1px solid var(--border);
-}
-
-.deck-tab {
-  position: relative;
-  height: 46px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink-muted);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color var(--snap);
-}
-
-.deck-tab:hover {
-  color: var(--ink);
-}
-
-.deck-tab[aria-selected="true"] {
-  color: var(--ink);
-}
-
-.deck-tab[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--accent);
-}
-
-.deck-body {
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  padding: 0 20px;
-  min-height: 0;
-}
-
-.deck-panel {
-  display: flex;
   align-items: center;
   flex-wrap: nowrap;
   gap: 14px;
-  width: 100%;
   min-width: 0;
+  padding: 0 20px;
+  border-right: 1px solid var(--border);
+}
+
+.deck-divider {
+  flex: 0 0 1px;
+  height: 28px;
+  background: var(--border);
 }
 
 .field-inline {
@@ -1149,17 +1095,14 @@ select:focus-visible {
   }
 
   .deck-left {
+    flex-wrap: wrap;
+    padding: 12px 14px;
     border-right: 0;
     border-bottom: 1px solid var(--border);
   }
 
-  .deck-body {
-    min-height: 76px;
-    padding: 12px 14px;
-  }
-
-  .deck-panel {
-    flex-wrap: wrap;
+  .deck-divider {
+    display: none;
   }
 
   .deck-right {

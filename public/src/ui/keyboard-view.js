@@ -122,14 +122,14 @@ export function mountKeyboardView(store, actions) {
       paint(selectDisplayFrame(state, animIndex));
 
       const shouldAnimate =
-        state.deckTab === 'pattern' &&
+        state.activeLayer === 'base' &&
         state.source.frames.length > 1 &&
         !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
       if (shouldAnimate && timer === null) {
         timer = window.setInterval(() => {
           const cur = store.getState();
-          if (cur.deckTab !== 'pattern' || cur.source.frames.length <= 1) {
+          if (cur.activeLayer !== 'base' || cur.source.frames.length <= 1) {
             stopAnim();
             return;
           }

@@ -1,45 +1,22 @@
-import {
-  formatProfileCode,
-  selectActivateButton,
-  selectStageSourceLabel,
-} from '../state/store.js';
-import { qs, setDisabled, setText } from './dom.js';
+import { selectStageSourceLabel } from '../state/store.js';
+import { qs, setText } from './dom.js';
 
 /**
- * Band 2: Preview source label, fixed ACTIVATE slot button, FILES, and OPTIONS triggers.
+ * Band 2: Preview source label, FILES, and OPTIONS triggers.
  * @param {ReturnType<typeof import('../state/store.js').createStore>} store
  * @param {ReturnType<typeof import('../services/controller.js').createController>} actions
  */
 export function mountStageBar(store, actions) {
   const stageSourceLabel = qs('#stageSourceLabel');
-  const activateBtn = /** @type {HTMLButtonElement} */ (
-    qs('#activateProfileBtn')
-  );
   const filesBtn = /** @type {HTMLButtonElement} */ (qs('#filesBtn'));
   const optionsBtn = /** @type {HTMLButtonElement} */ (qs('#optionsBtn'));
 
-  activateBtn.addEventListener('click', () => {
-    void actions.activateSelectedProfile();
-  });
   filesBtn.addEventListener('click', () => actions.setFilesDrawerOpen());
   optionsBtn.addEventListener('click', () => actions.setOptionsOpen());
 
   return store.subscribe(
     state => {
       setText(stageSourceLabel, selectStageSourceLabel(state));
-
-      const activate = selectActivateButton(state);
-      const code = formatProfileCode(state.selectedProfile);
-      const isActive =
-        state.connection === 'connected' &&
-        state.activeProfile === state.selectedProfile;
-      const activateHint = isActive
-        ? `Profile ${code} is active`
-        : `Activate profile ${code} on keyboard`;
-      setText(activateBtn, activate.label);
-      setDisabled(activateBtn, activate.disabled);
-      activateBtn.title = activateHint;
-      activateBtn.setAttribute('aria-label', activateHint);
 
       filesBtn.setAttribute(
         'aria-expanded',

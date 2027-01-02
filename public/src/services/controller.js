@@ -1,6 +1,5 @@
 import {
   formatPresetJson,
-  generatePattern,
   hex,
   hexColor,
   Keyboard,
@@ -87,17 +86,6 @@ function cloneFrame(frame) {
  */
 function isFrameOff(frame) {
   return frame.every(rgb => rgb[0] === 0 && rgb[1] === 0 && rgb[2] === 0);
-}
-
-/**
- * Return true if all LEDs in `frame` share the same colour.
- * @param {import('../types/domain.js').Frame} frame
- * @returns {boolean}
- */
-function isFrameUniform(frame) {
-  if (!frame.length) return true;
-  const [r, g, b] = frame[0];
-  return frame.every(rgb => rgb[0] === r && rgb[1] === g && rgb[2] === b);
 }
 
 /**
@@ -207,17 +195,14 @@ export function createController(store) {
    */
   function defaultCounter() {
     const s = store.getState();
-    if (s.deckTab === 'keypress') {
-      return s.keypressAll ? 'KEY-PRESS LAYER' : 'KEY-PRESS · PAINT';
-    }
-    if (s.deckTab === 'edit') {
-      return 'EDIT BASE';
+    if (s.activeLayer === 'keypress') {
+      return 'KEY-PRESS LAYER';
     }
     if (s.source.frames.length > 1) {
       const total = String(s.source.frames.length).padStart(2, '0');
       return `FRAME 01 / ${total}`;
     }
-    return '';
+    return 'BASE LAYER';
   }
 
   /**
@@ -367,39 +352,17 @@ export function createController(store) {
     syncIdleStatus();
   }
 
-  function rebuildPatternSource() {
-    const seq = ++sourceSeq;
-    const { patternName, patternColor, patternFrames } =
-      store.getState().source;
-    try {
-      const frames = generatePattern(
-        `${patternName}:${patternColor.replace(/^#/, '')}`,
-        patternFrames,
-      );
-      if (seq !== sourceSeq) return;
-      store.setState(prev => ({
-        source: {
-          ...prev.source,
-          kind: 'pattern',
-          frames,
-          label: `${patternName.toUpperCase()} ${patternColor.toUpperCase()}`,
-          error: null,
-          fileName: null,
-        },
-      }));
-    } catch (err) {
-      if (seq !== sourceSeq) return;
-      const msg = err instanceof Error ? err.message : String(err);
-      logger.error('Pattern generation error', err);
-      store.setState(prev => ({
-        source: {
-          ...prev.source,
-          frames: [],
-          label: '',
-          error: msg,
-        },
-      }));
-    }
+  function initBlankSource() {
+    if (store.getState().source.frames.length > 0) return;
+    store.setState(prev => ({
+      source: {
+        ...prev.source,
+        frames: [uniformColors([0, 0, 0])],
+        label: '',
+        error: null,
+        fileName: null,
+      },
+    }));
   }
 
   /**
@@ -427,7 +390,7 @@ export function createController(store) {
 
   const actions = {
     async boot() {
-      rebuildPatternSource();
+      initBlankSource();
       const support = checkHidSupport();
       if (!support.supported) {
         store.setState({ connection: 'unsupported' });
@@ -499,26 +462,31 @@ export function createController(store) {
     /** @param {import('../types/domain.js').ProfileId} profile */
     selectProfile(profile) {
       store.setState({ selectedProfile: profile, hoverText: null });
+      const s = store.getState();
+      if (
+        kb &&
+        s.connection === 'connected' &&
+        s.busy === null &&
+        s.activeProfile !== profile
+      ) {
+        void runDeviceAction('Switch profile', async () => {
+          if (!kb) return;
+          await kb.setActiveProfile(profile);
+          const got = await kb.getActiveProfile();
+          /** @type {import('../types/domain.js').ProfileId} */
+          const active = got === 1 || got === 2 || got === 3 ? got : profile;
+          store.setState({ activeProfile: active, optionsOpen: false });
+          setStatus(
+            `ACTIVE · PROFILE ${formatProfileCode(active)}`,
+            defaultCounter(),
+            'accent',
+            null,
+          );
+          logger.info(`Active profile set to P0${active}`);
+        });
+        return;
+      }
       syncIdleStatus();
-    },
-
-    async activateSelectedProfile() {
-      const profile = store.getState().selectedProfile;
-      await runDeviceAction('Activate profile', async () => {
-        if (!kb) return;
-        await kb.setActiveProfile(profile);
-        const got = await kb.getActiveProfile();
-        /** @type {import('../types/domain.js').ProfileId} */
-        const active = got === 1 || got === 2 || got === 3 ? got : profile;
-        store.setState({ activeProfile: active, optionsOpen: false });
-        setStatus(
-          `ACTIVE · PROFILE ${formatProfileCode(active)}`,
-          '',
-          'accent',
-          null,
-        );
-        logger.info(`Active profile set to P0${active}`);
-      });
     },
 
     /** @param {number} level */
@@ -551,9 +519,10 @@ export function createController(store) {
       }
     },
 
-    /** @param {import('../types/domain.js').DeckTab} tab */
-    setDeckTab(tab) {
-      store.setState({ deckTab: tab });
+    /** @param {import('../types/domain.js').Layer} layer */
+    setActiveLayer(layer) {
+      if (layer !== 'base' && layer !== 'keypress') return;
+      store.setState({ activeLayer: layer });
       syncIdleStatus();
     },
 
@@ -580,16 +549,6 @@ export function createController(store) {
       store.setState({ hoverText: text });
     },
 
-    /** @param {Partial<import('../types/domain.js').SourceState>} patch */
-    updatePattern(patch) {
-      store.setState(prev => ({
-        source: { ...prev.source, ...patch, kind: 'pattern' },
-        files: { ...prev.files, dirty: true },
-      }));
-      rebuildPatternSource();
-      syncIdleStatus();
-    },
-
     /** @param {Partial<import('../types/domain.js').UploadOptionsState>} patch */
     updateUploadOptions(patch) {
       store.setState(prev => ({
@@ -598,42 +557,26 @@ export function createController(store) {
     },
 
     /**
-     * Select one of the 8 swatch slots for `'edit'` or `'keypress'`.
-     * @param {'edit' | 'keypress'} target
+     * Select one of the 8 swatch slots for `'base'` or `'keypress'`.
+     * @param {import('../types/domain.js').Layer} target
      * @param {number} index
      */
     selectSwatch(target, index) {
       const s = store.getState();
       if (index < 0 || index >= s.palette.swatches.length) return;
-      if (target === 'edit') {
-        store.setState(prev => ({
-          palette: { ...prev.palette, editorIndex: index },
-        }));
-        return;
-      }
-      const hexVal = s.palette.swatches[index];
-      if (!s.keypressAll) {
-        store.setState(prev => ({
-          palette: { ...prev.palette, keypressIndex: index },
-        }));
-        return;
-      }
-      const rgb = parseColor(hexVal);
-      const isOff = rgb[0] === 0 && rgb[1] === 0 && rgb[2] === 0;
-      pushUndo(captureSnapshot());
       store.setState(prev => ({
-        palette: { ...prev.palette, keypressIndex: index },
-        source: {
-          ...prev.source,
-          keypress: isOff ? null : uniformColors(rgb),
+        palette: {
+          ...prev.palette,
+          editorIndex: target === 'base' ? index : prev.palette.editorIndex,
+          keypressIndex:
+            target === 'keypress' ? index : prev.palette.keypressIndex,
         },
-        files: { ...prev.files, dirty: true },
       }));
     },
 
     /**
      * Update the colour stored in swatch slot `index` and persist to storage.
-     * @param {'edit' | 'keypress'} target
+     * @param {import('../types/domain.js').Layer} target
      * @param {number} index
      * @param {string} hexVal
      */
@@ -646,55 +589,23 @@ export function createController(store) {
       swatches[index] = normalized;
       persistSwatches(swatches);
 
-      if (target === 'keypress' && s.keypressAll) {
-        const isOff = rgb[0] === 0 && rgb[1] === 0 && rgb[2] === 0;
-        store.setState(prev => ({
-          palette: { ...prev.palette, swatches, keypressIndex: index },
-          source: {
-            ...prev.source,
-            keypress: isOff ? null : uniformColors(rgb),
-          },
-          files: { ...prev.files, dirty: true },
-        }));
-        return;
-      }
-
       store.setState(prev => ({
         palette: {
           ...prev.palette,
           swatches,
-          editorIndex: target === 'edit' ? index : prev.palette.editorIndex,
+          editorIndex: target === 'base' ? index : prev.palette.editorIndex,
           keypressIndex:
             target === 'keypress' ? index : prev.palette.keypressIndex,
         },
       }));
     },
 
-    /** @param {boolean} all */
-    setKeypressAll(all) {
-      const s = store.getState();
-      if (s.keypressAll === all) return;
-      if (all) {
-        const rgb = parseColor(selectActiveSwatchColor(s, 'keypress'));
-        const isOff = rgb[0] === 0 && rgb[1] === 0 && rgb[2] === 0;
-        pushUndo(captureSnapshot());
-        store.setState(prev => ({
-          keypressAll: true,
-          source: {
-            ...prev.source,
-            keypress: isOff ? null : uniformColors(rgb),
-          },
-          files: { ...prev.files, dirty: true },
-        }));
-      } else {
-        store.setState({ keypressAll: false });
-      }
-      syncIdleStatus();
-    },
-
-    toggleKeypressReactive() {
+    /** @param {boolean} enabled */
+    setReactive(enabled) {
+      const next = Boolean(enabled);
+      if (store.getState().source.reactive === next) return;
       store.setState(prev => ({
-        source: { ...prev.source, reactive: !prev.source.reactive },
+        source: { ...prev.source, reactive: next },
         files: { ...prev.files, dirty: true },
       }));
     },
@@ -712,8 +623,8 @@ export function createController(store) {
     /** @param {number} index */
     paintKey(index) {
       const s = store.getState();
-      if (s.deckTab === 'edit') {
-        const rgb = parseColor(selectActiveSwatchColor(s, 'edit'));
+      if (s.activeLayer === 'base') {
+        const rgb = parseColor(selectActiveSwatchColor(s, 'base'));
         const baseFrame = s.source.frames.length
           ? cloneFrame(s.source.frames[0])
           : uniformColors([0, 0, 0]);
@@ -748,7 +659,7 @@ export function createController(store) {
         return;
       }
 
-      if (s.deckTab === 'keypress' && !s.keypressAll) {
+      if (s.activeLayer === 'keypress') {
         const rgb = parseColor(selectActiveSwatchColor(s, 'keypress'));
         const kpFrame = s.source.keypress
           ? cloneFrame(s.source.keypress)
@@ -820,7 +731,7 @@ export function createController(store) {
               const cur = store.getState();
               const frame =
                 selectDisplayFrame(cur, animIndex) ?? uniformColors([0, 0, 0]);
-              if (cur.deckTab === 'pattern' && cur.source.frames.length > 1) {
+              if (cur.activeLayer === 'base' && cur.source.frames.length > 1) {
                 animIndex = (animIndex + 1) % cur.source.frames.length;
               } else {
                 animIndex = 0;
@@ -898,16 +809,11 @@ export function createController(store) {
       try {
         const parsed = await loadPresetFromHandle(handle);
         if (seq !== sourceSeq) return;
-        const kpUniform = parsed.keypress
-          ? isFrameUniform(parsed.keypress)
-          : true;
         undoStack.length = 0;
         strokeSnapshot = null;
         store.setState(prev => ({
-          keypressAll: kpUniform,
           source: {
             ...prev.source,
-            kind: 'file',
             frames: parsed.frames,
             keypress: parsed.keypress,
             reactive: parsed.reactive,

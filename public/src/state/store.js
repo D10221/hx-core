@@ -27,12 +27,8 @@ export function createInitialState({
     activeProfile: null,
     selectedProfile: 3,
     brightness: 204,
-    deckTab: 'pattern',
+    activeLayer: 'base',
     source: {
-      kind: 'pattern',
-      patternName: 'solid',
-      patternColor: '#000000',
-      patternFrames: 1,
       frames: [],
       keypress: null,
       reactive: false,
@@ -40,7 +36,6 @@ export function createInitialState({
       error: null,
       fileName: null,
     },
-    keypressAll: true,
     palette: {
       swatches: [...swatches],
       editorIndex: 4,
@@ -171,41 +166,23 @@ export function selectStageSourceLabel(state) {
 }
 
 /**
- * Derive the stage-bar activate button label and disabled state.
- * @param {import('../types/domain.js').AppState} state
- * @returns {{ label: string, disabled: boolean }}
- */
-export function selectActivateButton(state) {
-  const isActive =
-    state.connection === 'connected' &&
-    state.activeProfile === state.selectedProfile;
-  return {
-    label: 'ACTIVATE',
-    disabled: isActive || !canRunDeviceAction(state),
-  };
-}
-
-/**
  * Return whether clicking/dragging keys on the 87-key stage should paint.
  * @param {import('../types/domain.js').AppState} state
  * @returns {boolean}
  */
 export function isStagePaintable(state) {
-  return (
-    state.deckTab === 'edit' ||
-    (state.deckTab === 'keypress' && !state.keypressAll)
-  );
+  return state.activeLayer === 'base' || state.activeLayer === 'keypress';
 }
 
 /**
- * Return the active brush hex colour for `'edit'` or `'keypress'`.
+ * Return the active brush hex colour for `'base'` or `'keypress'`.
  * @param {import('../types/domain.js').AppState} state
- * @param {'edit' | 'keypress'} target
+ * @param {import('../types/domain.js').Layer} target
  * @returns {string}
  */
 export function selectActiveSwatchColor(state, target) {
   const idx =
-    target === 'edit' ? state.palette.editorIndex : state.palette.keypressIndex;
+    target === 'base' ? state.palette.editorIndex : state.palette.keypressIndex;
   return state.palette.swatches[idx] ?? '#000000';
 }
 
@@ -216,12 +193,9 @@ export function selectActiveSwatchColor(state, target) {
  * @returns {import('../types/domain.js').Frame | null}
  */
 export function selectDisplayFrame(state, animIndex = 0) {
-  if (state.deckTab === 'keypress') {
+  if (state.activeLayer === 'keypress') {
     return state.source.keypress;
   }
   if (!state.source.frames.length) return null;
-  if (state.deckTab === 'edit') {
-    return state.source.frames[0];
-  }
   return state.source.frames[animIndex % state.source.frames.length];
 }

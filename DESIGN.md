@@ -138,10 +138,10 @@ typography:
 The interface uses a fixed-proportion 5-band vertical stack centered inside the desktop viewport on a `4px` base grid:
 
 1. **Top Instrument Bar:** Left `HX-CORE` wordmark (colored by connection state: muted offline, ink connecting, accent connected, danger unsupported), center 3-slot profile switcher (`01 | 02 | 03`), right brightness slider and fixed-width `CONNECT` / `DISCONNECT` button (accent border + text when connected). No separate status badge or theme toggle.
-2. **Stage Header Strip:** Left current source label, right `ACTIVATE P03` (or `P03 ACTIVE`), and sharp `16px` inline SVG line-icon buttons for `FILES` (folder) and `OPTIONS` (sliders) with `aria-label`/`title`.
+2. **Stage Header Strip:** Left current source label, right sharp `16px` inline SVG line-icon buttons for `FILES` (folder) and `OPTIONS` (sliders) with `aria-label`/`title`.
 3. **87-Key TKL Keyboard Stage:** Recessed matte well housing the full 87-key tenkeyless layout at fixed aspect ratio.
 4. **Single-line Status Bar:** Recessed well with monospace status left (`OFFLINE`, `READY · P03 ACTIVE`), contextual readout right (hovered key `KEY ESC · #000000` or multi-frame counter `FRAME 01 / 36`, empty when idle), and an embedded `2px` hairline progress bar along the bottom edge.
-5. **Fixed Control Deck:** Left mode tabs (`UPLOAD`, `KEY-PRESS`) sharing a fixed-height well; right fixed-width primary action button.
+5. **Fixed Control Deck:** Single inline row: layer selector (`BASE | KEY-PRESS`), hex input, 8-slot shared swatch rack, `REACTIVE` checkbox, and fixed-width `PREVIEW` / `UPLOAD` action buttons.
 
 Overlays (`FILES` and `OPTIONS` slide-over drawers) layer cleanly above the main chassis without shifting any underlying band. `OPTIONS` houses upload defaults, a 3-way `THEME` segmented control (`AUTO | DARK | LIGHT` with live OS tracking in `AUTO`), device info, and a bottom-anchored `v0.2.0` / `SOURCE ↗` footer.
 
@@ -201,8 +201,8 @@ motion:
 ## Voice & Content Strategy
 
 - **Tone:** Terse, factual, instrument-grade. No marketing fluff, no conversational filler, no exclamation marks.
-- **Capitalisation:** Uppercase with slight tracking (`0.08em`–`0.1em`) for all hardware controls, mode tabs, status labels, and readouts (`OFFLINE`, `READY · P03 ACTIVE`, `KEY ESC · #000000`). Sentence case only for quiet footnotes and file names (`coding.json`).
-- **Labels & Numbers:** Action buttons use concise verb-target phrases (`UPLOAD TO P03`, `START LIVE`, `OPEN FOLDER`). Counters and metrics use zero-padded tabular figures (`01 / 36`, `08.0 S`, `80%`).
+- **Capitalisation:** Uppercase with slight tracking (`0.08em`–`0.1em`) for all hardware controls, layer toggles, status labels, and readouts (`OFFLINE`, `READY · P03 ACTIVE`, `KEY ESC · #000000`). Sentence case only for quiet footnotes and file names (`coding.json`).
+- **Labels & Numbers:** Action buttons use concise verb-target phrases (`PREVIEW`, `UPLOAD`, `OPEN FOLDER`). Counters and metrics use zero-padded tabular figures (`01 / 36`, `08.0 S`, `80%`).
 
 ## Stitch Reference Screens
 

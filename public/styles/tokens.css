@@ -37,7 +37,7 @@
   --bar-top-h: 70px;
   --bar-stage-h: 52px;
   --bar-status-h: 48px;
-  --deck-h: 156px;
+  --deck-h: 88px;
 }
 
 :root[data-theme="light"] {

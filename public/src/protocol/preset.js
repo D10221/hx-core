@@ -1,7 +1,6 @@
 import { TKL_KEY_BY_NAME, TKL_KEYS } from '../data/tkl-layout.js';
 import { ProtocolError } from './codec.js';
 import { hexColor, parseColor, uniformColors } from './color.js';
-import { NLEDS } from './constants.js';
 
 /**
  * Return true if `value` is a non-null plain object (not an array).
@@ -273,63 +272,4 @@ export function formatPresetJson({
   }
 
   return `{\n${fields.join(',\n')}\n}\n`;
-}
-
-/**
- * Generate solid / breathe / gradient frames.
- * `pattern` is "solid:RRGGBB", "breathe:RRGGBB" or "gradient:RRGGBB".
- * @param {string} pattern
- * @param {number} [frames]
- * @returns {import('../types/domain.js').Frame[]}
- */
-export function generatePattern(pattern, frames = 1) {
-  const count = Number(frames);
-  if (!Number.isInteger(count) || count < 1) {
-    throw new ProtocolError('frame count must be a positive integer');
-  }
-  if (typeof pattern !== 'string' || !pattern.includes(':')) {
-    throw new ProtocolError('pattern must look like solid:ff0000');
-  }
-  const sep = pattern.indexOf(':');
-  const name = pattern.slice(0, sep);
-  const base = parseColor(pattern.slice(sep + 1));
-
-  if (name === 'solid') {
-    return Array.from({ length: count }, () => uniformColors(base));
-  }
-  if (name === 'breathe') {
-    /** @type {import('../types/domain.js').Frame[]} */
-    const out = [];
-    for (let n = 0; n < count; n++) {
-      const k = Math.sin((Math.PI * n) / Math.max(count - 1, 1));
-      /** @type {import('../types/domain.js').RGB} */
-      const color = [
-        Math.trunc(base[0] * k),
-        Math.trunc(base[1] * k),
-        Math.trunc(base[2] * k),
-      ];
-      out.push(uniformColors(color));
-    }
-    return out;
-  }
-  if (name === 'gradient') {
-    /** @type {import('../types/domain.js').Frame[]} */
-    const out = [];
-    for (let n = 0; n < count; n++) {
-      const shift = n / Math.max(count, 1);
-      /** @type {import('../types/domain.js').Frame} */
-      const frame = [];
-      for (let i = 0; i < NLEDS; i++) {
-        const factor = (i / NLEDS + shift) % 1;
-        frame.push([
-          Math.trunc(base[0] * factor),
-          Math.trunc(base[1] * factor),
-          Math.trunc(base[2] * factor),
-        ]);
-      }
-      out.push(frame);
-    }
-    return out;
-  }
-  throw new ProtocolError(`unknown pattern ${JSON.stringify(name)}`);
 }

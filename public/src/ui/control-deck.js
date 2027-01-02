@@ -6,42 +6,18 @@ import {
   selectActiveSwatchColor,
   selectPrimaryActionLabel,
 } from '../state/store.js';
-import { qs, qsa, setDisabled, setHidden, setText } from './dom.js';
+import { qs, qsa, setDisabled, setText } from './dom.js';
 
 /**
- * Sync a paired `<input type="color">` and hex text input.
- * @param {HTMLInputElement} colorInput
- * @param {HTMLInputElement} hexInput
- * @param {(hex: string) => void} onChange
- */
-function bindColorPair(colorInput, hexInput, onChange) {
-  colorInput.addEventListener('input', () => {
-    const val = colorInput.value.toLowerCase();
-    hexInput.value = val.toUpperCase();
-    onChange(val);
-  });
-  hexInput.addEventListener('change', () => {
-    try {
-      const normalized = hexColor(parseColor(hexInput.value));
-      colorInput.value = normalized;
-      hexInput.value = normalized.toUpperCase();
-      onChange(normalized);
-    } catch {
-      hexInput.value = colorInput.value.toUpperCase();
-    }
-  });
-}
-
-/**
- * Mount an 8-slot editable swatch rack paired with a hex input.
+ * Mount the shared 8-slot editable swatch rack paired with a hex input.
  * Clicking an unselected slot selects it; clicking the active slot opens the colour picker.
+ * Each layer (`base` / `keypress`) remembers its own active slot index.
  * @param {Element} container
  * @param {HTMLInputElement} hexInput
- * @param {'edit' | 'keypress'} target
  * @param {ReturnType<typeof import('../state/store.js').createStore>} store
  * @param {ReturnType<typeof import('../services/controller.js').createController>} actions
  */
-function mountSwatchRack(container, hexInput, target, store, actions) {
+function mountSwatchRack(container, hexInput, store, actions) {
   const picker = document.createElement('input');
   picker.type = 'color';
   picker.className = 'swatch-picker';
@@ -49,9 +25,12 @@ function mountSwatchRack(container, hexInput, target, store, actions) {
   picker.setAttribute('aria-hidden', 'true');
   container.appendChild(picker);
 
+  const getActiveLayer = () => store.getState().activeLayer;
   const getActiveIndex = () => {
-    const p = store.getState().palette;
-    return target === 'edit' ? p.editorIndex : p.keypressIndex;
+    const s = store.getState();
+    return s.activeLayer === 'base'
+      ? s.palette.editorIndex
+      : s.palette.keypressIndex;
   };
 
   /** @type {HTMLButtonElement[]} */
@@ -66,7 +45,7 @@ function mountSwatchRack(container, hexInput, target, store, actions) {
         picker.value = store.getState().palette.swatches[i] ?? '#000000';
         picker.click();
       } else {
-        actions.selectSwatch(target, i);
+        actions.selectSwatch(getActiveLayer(), i);
       }
     });
     container.appendChild(btn);
@@ -74,30 +53,32 @@ function mountSwatchRack(container, hexInput, target, store, actions) {
   }
 
   picker.addEventListener('input', () => {
-    actions.updateSwatchColor(target, getActiveIndex(), picker.value);
+    actions.updateSwatchColor(getActiveLayer(), getActiveIndex(), picker.value);
   });
 
   hexInput.addEventListener('change', () => {
+    const layer = getActiveLayer();
     const idx = getActiveIndex();
     try {
       const normalized = hexColor(parseColor(hexInput.value));
       hexInput.value = normalized.toUpperCase();
-      actions.updateSwatchColor(target, idx, normalized);
+      actions.updateSwatchColor(layer, idx, normalized);
     } catch {
       hexInput.value = selectActiveSwatchColor(
         store.getState(),
-        target,
+        layer,
       ).toUpperCase();
     }
   });
 
   /** @param {import('../types/domain.js').AppState} state */
   return state => {
+    const layer = state.activeLayer;
     const activeIdx =
-      target === 'edit'
+      layer === 'base'
         ? state.palette.editorIndex
         : state.palette.keypressIndex;
-    const activeHex = selectActiveSwatchColor(state, target);
+    const activeHex = selectActiveSwatchColor(state, layer);
     if (document.activeElement !== hexInput) {
       hexInput.value = activeHex.toUpperCase();
     }
@@ -119,46 +100,22 @@ function mountSwatchRack(container, hexInput, target, store, actions) {
 }
 
 /**
- * Band 5: Fixed-height control deck (PATTERN / KEY-PRESS / EDIT) + PREVIEW & UPLOAD CTAs.
+ * Band 5: Single-row fixed control deck
+ * `[BASE | KEY-PRESS] | [#HEX] [...SWATCHES] [REACTIVE] | [PREVIEW] [UPLOAD]`.
  * @param {ReturnType<typeof import('../state/store.js').createStore>} store
  * @param {ReturnType<typeof import('../services/controller.js').createController>} actions
  */
 export function mountControlDeck(store, actions) {
-  const tabBtns = /** @type {HTMLButtonElement[]} */ (qsa('[data-deck-tab]'));
-  const panelPattern = qs('#panel-pattern');
-  const panelKeypress = qs('#panel-keypress');
-  const panelEdit = qs('#panel-edit');
-
-  const patternName = /** @type {HTMLSelectElement} */ (qs('#patternName'));
-  const patternColor = /** @type {HTMLInputElement} */ (qs('#patternColor'));
-  const patternColorHex = /** @type {HTMLInputElement} */ (
-    qs('#patternColorHex')
-  );
-  const patternFrames = /** @type {HTMLInputElement} */ (qs('#patternFrames'));
-
-  const keypressColorHex = /** @type {HTMLInputElement} */ (
-    qs('#keypressColorHex')
-  );
-  const keypressPalette = qs('#keypressPalette');
-  const keypressAll = /** @type {HTMLInputElement} */ (qs('#keypressAll'));
-  const reactiveBtn = /** @type {HTMLButtonElement} */ (qs('#reactiveBtn'));
-
+  const layerBtns = /** @type {HTMLButtonElement[]} */ (qsa('[data-layer]'));
   const editorColorHex = /** @type {HTMLInputElement} */ (
     qs('#editorColorHex')
   );
   const editorPalette = qs('#editorPalette');
+  const reactiveCheck = /** @type {HTMLInputElement} */ (qs('#reactiveCheck'));
 
-  const renderKeypressRack = mountSwatchRack(
-    keypressPalette,
-    keypressColorHex,
-    'keypress',
-    store,
-    actions,
-  );
-  const renderEditorRack = mountSwatchRack(
+  const renderRack = mountSwatchRack(
     editorPalette,
     editorColorHex,
-    'edit',
     store,
     actions,
   );
@@ -166,38 +123,17 @@ export function mountControlDeck(store, actions) {
   const previewBtn = /** @type {HTMLButtonElement} */ (qs('#previewBtn'));
   const primaryBtn = /** @type {HTMLButtonElement} */ (qs('#primaryActionBtn'));
 
-  for (const btn of tabBtns) {
+  for (const btn of layerBtns) {
     btn.addEventListener('click', () => {
-      const tab = btn.dataset.deckTab;
-      if (tab === 'pattern' || tab === 'keypress' || tab === 'edit') {
-        actions.setDeckTab(tab);
+      const layer = btn.dataset.layer;
+      if (layer === 'base' || layer === 'keypress') {
+        actions.setActiveLayer(layer);
       }
     });
   }
 
-  patternName.addEventListener('change', () => {
-    const val = patternName.value;
-    if (val === 'solid' || val === 'breathe' || val === 'gradient') {
-      actions.updatePattern({ patternName: val });
-    }
-  });
-  bindColorPair(patternColor, patternColorHex, val => {
-    actions.updatePattern({ patternColor: val });
-  });
-  patternFrames.addEventListener('change', () => {
-    const count = Math.max(
-      1,
-      Math.min(255, Math.trunc(Number(patternFrames.value) || 1)),
-    );
-    patternFrames.value = String(count);
-    actions.updatePattern({ patternFrames: count });
-  });
-
-  keypressAll.addEventListener('change', () => {
-    actions.setKeypressAll(keypressAll.checked);
-  });
-  reactiveBtn.addEventListener('click', () => {
-    actions.toggleKeypressReactive();
+  reactiveCheck.addEventListener('change', () => {
+    actions.setReactive(reactiveCheck.checked);
   });
 
   previewBtn.addEventListener('click', () => {
@@ -209,33 +145,15 @@ export function mountControlDeck(store, actions) {
 
   return store.subscribe(
     state => {
-      for (const btn of tabBtns) {
+      for (const btn of layerBtns) {
         btn.setAttribute(
-          'aria-selected',
-          btn.dataset.deckTab === state.deckTab ? 'true' : 'false',
+          'aria-pressed',
+          btn.dataset.layer === state.activeLayer ? 'true' : 'false',
         );
       }
-      setHidden(panelPattern, state.deckTab !== 'pattern');
-      setHidden(panelKeypress, state.deckTab !== 'keypress');
-      setHidden(panelEdit, state.deckTab !== 'edit');
 
-      patternName.value = state.source.patternName;
-      if (document.activeElement !== patternColorHex) {
-        patternColor.value = state.source.patternColor;
-        patternColorHex.value = state.source.patternColor.toUpperCase();
-      }
-      if (document.activeElement !== patternFrames) {
-        patternFrames.value = String(state.source.patternFrames);
-      }
-
-      renderKeypressRack(state);
-      keypressAll.checked = state.keypressAll;
-      reactiveBtn.setAttribute(
-        'aria-pressed',
-        state.source.reactive ? 'true' : 'false',
-      );
-
-      renderEditorRack(state);
+      renderRack(state);
+      reactiveCheck.checked = state.source.reactive;
 
       const canAct = canRunDeviceAction(state);
       setDisabled(previewBtn, !canAct);

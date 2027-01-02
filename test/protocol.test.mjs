@@ -7,7 +7,6 @@ import {
   DEAD_LEDS,
   formatPresetJson,
   frameToKeyMap,
-  generatePattern,
   histogram,
   NLEDS,
   ProtocolError,
@@ -73,30 +72,6 @@ test('pack / unpack uses the GRB plane packing', () => {
   assert.equal(p[48], 2);
   assert.equal(p[64], 1);
   assert.equal(p[80], 3);
-});
-
-test('generatePattern mirrors solid, breathe and gradient', () => {
-  const solid = generatePattern('solid:ff8000', 3);
-  assert.equal(solid.length, 3);
-  assert.deepEqual(solid[0][0], [255, 128, 0]);
-  assert.equal(solid[0].length, NLEDS);
-
-  const breathe = generatePattern('breathe:ff0000', 5);
-  assert.equal(breathe.length, 5);
-  assert.deepEqual(breathe[0][0], [0, 0, 0]);
-  assert.deepEqual(breathe[2][0], [255, 0, 0]);
-  assert.deepEqual(breathe[4][0], [0, 0, 0]);
-  assert.equal(breathe[1][0][0], Math.trunc(255 * Math.sin(Math.PI / 4)));
-
-  const gradient = generatePattern('gradient:808080', 2);
-  assert.equal(gradient.length, 2);
-  assert.deepEqual(gradient[0][0], [0, 0, 0]);
-  assert.deepEqual(gradient[0][47], [64, 64, 64]);
-  assert.deepEqual(gradient[1][0], [64, 64, 64]);
-  assert.deepEqual(gradient[1][47], [0, 0, 0]);
-
-  assert.throws(() => generatePattern('bogus:ff0000', 1), ProtocolError);
-  assert.throws(() => generatePattern('solid:nothex', 1), ProtocolError);
 });
 
 test('parseColor accepts strings and triples, rejects junk', () => {

@@ -24,8 +24,6 @@
           data-hardware-active="false" title="Keyboard profile 2">02</button>
         <button type="button" class="profile-slot" data-profile="3" aria-pressed="true"
           data-hardware-active="false" title="Keyboard profile 3">03</button>
-        <button id="activateProfileBtn" class="btn" type="button" disabled
-          title="Activate profile 03 on keyboard" aria-label="Activate profile 03 on keyboard">ACTIVATE</button>
       </nav>
 
       <div class="hx-logo" role="img" aria-label="HX-CORE">
@@ -101,59 +99,23 @@
     <!-- Band 5: Fixed Control Deck -->
     <section class="band-deck" aria-label="Control deck">
       <div class="deck-left">
-        <div class="deck-tabs" role="tablist" aria-label="Operation mode">
-          <button type="button" class="deck-tab" role="tab" id="tab-pattern" data-deck-tab="pattern"
-            aria-controls="panel-pattern" aria-selected="true">PATTERN</button>
-          <button type="button" class="deck-tab" role="tab" id="tab-keypress" data-deck-tab="keypress"
-            aria-controls="panel-keypress" aria-selected="false">KEY-PRESS</button>
-          <button type="button" class="deck-tab" role="tab" id="tab-edit" data-deck-tab="edit"
-            aria-controls="panel-edit" aria-selected="false">EDIT</button>
+        <fieldset class="segmented" aria-label="Active layer">
+          <button type="button" id="layerBaseBtn" data-layer="base" aria-pressed="true">BASE</button>
+          <button type="button" id="layerKeypressBtn" data-layer="keypress" aria-pressed="false">KEY-PRESS</button>
+        </fieldset>
+
+        <span class="deck-divider" aria-hidden="true"></span>
+
+        <div class="field-inline">
+          <input id="editorColorHex" class="hex-box" type="text" value="#A3F02E" maxlength="7" spellcheck="false"
+            aria-label="Brush swatch hex colour">
+          <fieldset id="editorPalette" class="palette" aria-label="Brush colour swatches"></fieldset>
         </div>
 
-        <div class="deck-body">
-          <!-- PATTERN panel -->
-          <div id="panel-pattern" class="deck-panel" role="tabpanel" aria-labelledby="tab-pattern">
-            <div id="patternControls" class="field-inline">
-              <label for="patternName">MODE</label>
-              <select id="patternName" class="select-box" aria-label="Pattern mode">
-                <option value="solid">SOLID</option>
-                <option value="breathe">BREATHE</option>
-                <option value="gradient">GRADIENT</option>
-              </select>
-              <input id="patternColor" class="color-box" type="color" value="#000000" aria-label="Pattern colour">
-              <input id="patternColorHex" class="hex-box" type="text" value="#000000" maxlength="7" spellcheck="false"
-                aria-label="Pattern hex colour">
-              <label for="patternFrames">FRAMES</label>
-              <input id="patternFrames" class="num-box" type="number" min="1" max="255" step="1" value="1">
-            </div>
-          </div>
-
-          <!-- KEY-PRESS panel -->
-          <div id="panel-keypress" class="deck-panel hidden" role="tabpanel" aria-labelledby="tab-keypress">
-            <div class="field-inline">
-              <input id="keypressColorHex" class="hex-box" type="text" value="#000000" maxlength="7" spellcheck="false"
-                aria-label="Key-press swatch hex colour">
-              <fieldset id="keypressPalette" class="palette" aria-label="Key-press colour swatches"></fieldset>
-            </div>
-
-            <label class="check-inline" title="Apply selected colour to all keys; uncheck to paint individual keys">
-              <input id="keypressAll" type="checkbox" checked>
-              <span>ALL</span>
-            </label>
-
-            <button id="reactiveBtn" class="btn btn-toggle" type="button" aria-pressed="false"
-              title="Toggle reactive fade on keypress" aria-label="Toggle reactive fade on keypress">REACTIVE</button>
-          </div>
-
-          <!-- EDIT panel -->
-          <div id="panel-edit" class="deck-panel hidden" role="tabpanel" aria-labelledby="tab-edit">
-            <div class="field-inline">
-              <input id="editorColorHex" class="hex-box" type="text" value="#A3F02E" maxlength="7" spellcheck="false"
-                aria-label="Brush swatch hex colour">
-              <fieldset id="editorPalette" class="palette" aria-label="Brush colour swatches"></fieldset>
-            </div>
-          </div>
-        </div>
+        <label class="check-inline" title="Toggle reactive fade on keypress">
+          <input id="reactiveCheck" type="checkbox">
+          <span>REACTIVE</span>
+        </label>
       </div>
 
       <div class="deck-right">

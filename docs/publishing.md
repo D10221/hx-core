@@ -21,4 +21,3 @@ This project is deployed to **GitHub Pages** via [`.github/workflows/pages.yml`]
 
 - Concurrency is grouped under `pages` with `cancel-in-progress: true`, so newer runs cancel superseded ones.
 - Because the app is served over HTTPS on GitHub Pages, the offline service worker is active there (see [`sw-offline.md`](./sw-offline.md)).
-

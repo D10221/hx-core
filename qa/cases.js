@@ -1,5 +1,4 @@
 import {
-  generatePattern,
   REACTIVE_ON,
   sleep,
   uniformColors,
@@ -157,13 +156,13 @@ export const QA_CASES = [
   },
   {
     id: 'upload-patterns',
-    flow: 'Upload (`solid`, `breathe`, `gradient`, `.json`) to slot',
+    flow: 'Upload solid color / `.json` to slot',
     mode: 'visual',
     description:
       'Uploads solid acid-lime (#A3F02E) pattern to the selected test slot.',
     async run(ctx) {
       ctx.log(`Uploading solid test pattern to P0${ctx.testSlot}...`);
-      const frames = generatePattern('solid:a3f02e', 1);
+      const frames = [uniformColors([0xa3, 0xf0, 0x2e])];
       await ctx.kb.uploadAnimation(ctx.testSlot, frames, {
         reactive: true,
         onProgress: p => {
